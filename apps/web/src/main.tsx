@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import { AppProviders } from './AppProviders';
+import { App } from './App';
 
 const rootElement = document.getElementById('root')!;
 if (!rootElement.innerHTML) {
-  createRoot(rootElement).render(<AppProviders />);
+  createRoot(rootElement).render(<App />);
 }
