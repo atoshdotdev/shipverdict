@@ -1,11 +1,10 @@
 {
   "name": "shipverdict",
-  "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "ready": "vp check && vp run -r test && vp run -r build",
-    "dev": "vp run web#dev",
+    "dev": "vp run @shipverdict/web#dev",
     "prepare": "vp config"
   },
   "devDependencies": {

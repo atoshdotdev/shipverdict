@@ -1,6 +1,5 @@
 {
-  "name": "api",
-  "version": "0.0.0",
+  "name": "@shipverdict/api",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,9 +12,14 @@
   },
   "dependencies": {
     "@fastify/env": "catalog:",
+    "@fastify/swagger": "catalog:",
+    "@fastify/swagger-ui": "catalog:",
+    "@fastify/type-provider-zod": "catalog:",
+    "@shipverdict/contracts": "workspace:*",
     "drizzle-orm": "catalog:",
     "fastify": "catalog:",
-    "pg": "catalog:"
+    "pg": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

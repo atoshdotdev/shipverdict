@@ -1,6 +1,5 @@
 {
-  "name": "web",
-  "version": "0.0.0",
+  "name": "@shipverdict/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,6 +13,7 @@
     "@mantine/dates": "catalog:",
     "@mantine/hooks": "catalog:",
     "@phosphor-icons/react": "catalog:",
+    "@shipverdict/contracts": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-devtools": "catalog:",
     "@tanstack/react-router": "catalog:",

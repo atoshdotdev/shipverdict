@@ -7,6 +7,9 @@ catalogMode: prefer
 
 catalog:
   '@fastify/env': ^7.0.1
+  '@fastify/swagger': ^9.10.0
+  '@fastify/swagger-ui': ^6.1.5
+  '@fastify/type-provider-zod': ^1.0.4
   '@mantine/core': ^9.9.0
   '@mantine/dates': ^9.9.0
   '@mantine/hooks': ^9.9.0
@@ -31,6 +34,7 @@ catalog:
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plus: 1.9.0
+  zod: ^4.6.7
 overrides:
   vite@*: 'catalog:'
 permissions:
