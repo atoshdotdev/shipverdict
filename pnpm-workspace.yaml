@@ -6,6 +6,7 @@ packages:
 catalogMode: prefer
 
 catalog:
+  '@fastify/env': ^7.0.1
   '@mantine/core': ^9.9.0
   '@mantine/dates': ^9.9.0
   '@mantine/hooks': ^9.9.0
@@ -18,8 +19,12 @@ catalog:
   '@tanstack/react-router-devtools': ^1.167.4
   '@tanstack/router-plugin': ^1.170.0
   '@types/node': ^26.6.5
+  '@types/pg': ^8.23.1
   dayjs: ^1.11.23
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
   fastify: ^5.12.8
+  pg: ^8.23.1
   postcss: ^8.5.34
   postcss-preset-mantine: ^1.18.0
   postcss-simple-vars: ^7.0.1

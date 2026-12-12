@@ -7,13 +7,20 @@
     "dev": "vpx --watch --env-file-if-exists=.env src/server.ts",
     "build": "tsc -p tsconfig.json",
     "lint": "vp lint",
-    "start": "node --env-file-if-exists=.env dist/server.js"
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "db:generate": "node --env-file-if-exists=.env node_modules/drizzle-kit/bin.js generate",
+    "db:migrate": "node --env-file-if-exists=.env node_modules/drizzle-kit/bin.js migrate"
   },
   "dependencies": {
-    "fastify": "catalog:"
+    "@fastify/env": "catalog:",
+    "drizzle-orm": "catalog:",
+    "fastify": "catalog:",
+    "pg": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "drizzle-kit": "catalog:",
     "typescript": "catalog:"
   }
 }

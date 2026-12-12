@@ -1,20 +1,12 @@
-import Fastify from 'fastify';
-
-const app = Fastify({ logger: true });
-
-app.register(
-  async (api) => {
-    api.get('/health', async () => ({ status: 'ok' }));
-  },
-  { prefix: '/api' },
-);
+import { buildApp } from './app.js';
 
 try {
+  const app = await buildApp();
   await app.listen({
-    host: process.env.HOST ?? '127.0.0.1',
-    port: Number(process.env.PORT ?? 3000),
+    host: app.config.HOST,
+    port: app.config.PORT,
   });
 } catch (error) {
-  app.log.error(error);
+  console.error(error);
   process.exitCode = 1;
 }
