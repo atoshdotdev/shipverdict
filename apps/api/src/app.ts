@@ -8,16 +8,22 @@ import {
 } from '@fastify/type-provider-zod';
 import Fastify from 'fastify';
 import { configSchema } from './config/index.js';
+import { loggingOptions } from './config/logging.js';
 import { registerDatabase } from './database/index.js';
 import { healthRoutes } from './modules/health/routes.js';
 
-export async function buildApp() {
-  const app = Fastify({ logger: true });
+export function buildApp() {
+  const app = Fastify(loggingOptions);
 
-  await app.register(fastifyEnv, { schema: configSchema });
-  registerDatabase(app);
+  app.register(fastifyEnv, { schema: configSchema });
 
-  await app.register(fastifySwagger, {
+  app.after(async (error) => {
+    if (error) throw error;
+    app.log.level = app.config.LOG_LEVEL;
+    registerDatabase(app);
+  });
+
+  app.register(fastifySwagger, {
     openapi: {
       openapi: '3.1.0',
       info: { title: 'ShipVerdict API', version: '0.0.0' },
@@ -25,7 +31,7 @@ export async function buildApp() {
     transform: jsonSchemaTransform,
   });
 
-  await app.register(fastifySwaggerUi, { routePrefix: '/docs' });
+  app.register(fastifySwaggerUi, { routePrefix: '/docs' });
 
   app.register(
     async (api) => {
