@@ -1,23 +1,3 @@
-# vite-plus-starter
+# Shared utilities
 
-A starter for creating a Vite Plus project.
-
-## Development
-
-- Install dependencies:
-
-```bash
-vp install
-```
-
-- Run the unit tests:
-
-```bash
-vp test
-```
-
-- Build the library:
-
-```bash
-vp pack
-```
+Run `vp run @shipverdict/utils#build` to emit JavaScript and declarations, or `vp run @shipverdict/utils#test` to run the tests.

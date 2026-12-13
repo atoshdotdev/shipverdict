@@ -7,14 +7,16 @@
     "moduleResolution": "nodenext",
     "resolveJsonModule": true,
     "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
     "strict": true,
     "noUnusedLocals": true,
     "declaration": true,
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "esModuleInterop": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
-  }
+  },
+  "include": ["src"]
 }

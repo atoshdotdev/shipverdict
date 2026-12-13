@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ready": "vp check && vp run -r test && vp run -r build",
+    "ready": "vp check && vp test && vp run -r build",
     "dev": "vp run @shipverdict/web#dev",
     "prepare": "vp config"
   },
@@ -20,6 +20,6 @@
     }
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": "26.x"
   }
 }

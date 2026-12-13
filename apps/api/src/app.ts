@@ -7,10 +7,10 @@ import {
   validatorCompiler,
 } from '@fastify/type-provider-zod';
 import Fastify from 'fastify';
-import { configSchema } from './config/index.js';
-import { loggingOptions } from './config/logging.js';
-import { registerDatabase } from './database/index.js';
-import { healthRoutes } from './modules/health/routes.js';
+import { configSchema } from './config/index.ts';
+import { loggingOptions } from './config/logging.ts';
+import { registerDatabase } from './database/index.ts';
+import { healthRoutes } from './modules/health/routes.ts';
 
 export function buildApp() {
   const app = Fastify(loggingOptions);

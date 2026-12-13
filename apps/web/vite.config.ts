@@ -1,11 +1,17 @@
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
-import { defineConfig, type PluginOption } from 'vite-plus';
+import { defaultClientConditions, defineConfig, type PluginOption } from 'vite-plus';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 
 // https://vite.dev/config/
-export default defineConfig({
-  resolve: { tsconfigPaths: true },
+export default defineConfig(({ command, isPreview }) => ({
+  resolve: {
+    tsconfigPaths: true,
+    conditions:
+      command === 'serve' && isPreview !== true
+        ? [...defaultClientConditions, 'shipverdict-source']
+        : undefined,
+  },
   server: {
     proxy: {
       '/api': {
@@ -22,4 +28,4 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
   ] as PluginOption[],
-});
+}));

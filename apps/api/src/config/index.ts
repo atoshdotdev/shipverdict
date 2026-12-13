@@ -1,4 +1,4 @@
-import { defaultLogLevel, logLevels } from './logging.js';
+import { defaultLogLevel, logLevels } from './logging.ts';
 
 interface ApiConfig {
   HOST: string;

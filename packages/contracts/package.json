@@ -1,9 +1,27 @@
 {
   "name": "@shipverdict/contracts",
   "private": true,
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": {
+      "shipverdict-source": "./src/index.ts",
+      "default": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
   "dependencies": {
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
   }
 }
