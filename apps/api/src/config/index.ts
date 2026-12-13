@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defaultLogLevel, logLevels } from './logging.ts';
 
 interface ApiConfig {
@@ -23,3 +24,13 @@ export const configSchema = {
     LOG_LEVEL: { type: 'string', enum: logLevels, default: defaultLogLevel },
   },
 };
+
+export function configData() {
+  const { DATABASE_URL_FILE } = process.env;
+
+  if (DATABASE_URL_FILE) {
+    return { ...process.env, DATABASE_URL: readFileSync(DATABASE_URL_FILE, 'utf8').trim() };
+  }
+
+  return process.env;
+}

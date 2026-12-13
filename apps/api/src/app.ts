@@ -7,7 +7,7 @@ import {
   validatorCompiler,
 } from '@fastify/type-provider-zod';
 import Fastify from 'fastify';
-import { configSchema } from './config/index.ts';
+import { configData, configSchema } from './config/index.ts';
 import { loggingOptions } from './config/logging.ts';
 import { registerDatabase } from './database/index.ts';
 import { healthRoutes } from './modules/health/routes.ts';
@@ -15,7 +15,7 @@ import { healthRoutes } from './modules/health/routes.ts';
 export function buildApp() {
   const app = Fastify(loggingOptions);
 
-  app.register(fastifyEnv, { schema: configSchema });
+  app.register(fastifyEnv, () => ({ schema: configSchema, data: configData() }));
 
   app.after(async (error) => {
     if (error) throw error;

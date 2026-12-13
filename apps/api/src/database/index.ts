@@ -8,7 +8,13 @@ declare module 'fastify' {
 }
 
 export function registerDatabase(app: FastifyInstance) {
-  const db = drizzle(app.config.DATABASE_URL);
+  const db = drizzle({
+    connection: { connectionString: app.config.DATABASE_URL, connectionTimeoutMillis: 3000 },
+  });
+
+  db.$client.on('error', (error) => {
+    app.log.error({ err: error }, 'Idle PostgreSQL connection failed');
+  });
 
   app.decorate('db', db);
   app.addHook('onClose', async () => {

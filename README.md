@@ -14,4 +14,14 @@ Run the API and web servers in separate terminals. Swagger UI is at `http://127.
 
 Use `vp run @shipverdict/api#db:generate` to generate SQL and `vp run @shipverdict/api#db:migrate` to apply reviewed migrations. Migration execution uses `DATABASE_URL`.
 
-Run `vp run ready` to check, test, and build the workspace. See [Build and deployment](docs/api-build-and-deployment.md) for Docker commands.
+Run `vp run ready` to check, test, and build the workspace.
+
+## Run the full stack with Docker
+
+On first setup, run `cp .env.production.example .env` from the repository root. Then start the web app, API, and PostgreSQL with their production configuration.
+
+```bash
+docker compose up --build -d --wait
+```
+
+Open the app at `http://127.0.0.1:8080`. See [Build and deployment](docs/api-build-and-deployment.md) for configuration and deployment details.
