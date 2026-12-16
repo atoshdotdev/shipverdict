@@ -5,6 +5,8 @@ interface ApiConfig {
   HOST: string;
   PORT: number;
   DATABASE_URL: string;
+  BETTER_AUTH_URL: string;
+  BETTER_AUTH_SECRET: string;
   LOG_LEVEL: (typeof logLevels)[number];
 }
 
@@ -16,21 +18,25 @@ declare module 'fastify' {
 
 export const configSchema = {
   type: 'object',
-  required: ['DATABASE_URL'],
+  required: ['DATABASE_URL', 'BETTER_AUTH_URL', 'BETTER_AUTH_SECRET'],
   properties: {
     HOST: { type: 'string', minLength: 1, default: '127.0.0.1' },
     PORT: { type: 'integer', minimum: 0, maximum: 65535, default: 3000 },
     DATABASE_URL: { type: 'string', pattern: '^postgres(?:ql)?://\\S+$' },
+    BETTER_AUTH_URL: { type: 'string', pattern: '^https?://[^/?#@\\s]+/?$' },
+    BETTER_AUTH_SECRET: { type: 'string', minLength: 32 },
     LOG_LEVEL: { type: 'string', enum: logLevels, default: defaultLogLevel },
   },
 };
 
 export function configData() {
-  const { DATABASE_URL_FILE } = process.env;
+  const { DATABASE_URL_FILE, BETTER_AUTH_SECRET_FILE } = process.env;
 
-  if (DATABASE_URL_FILE) {
-    return { ...process.env, DATABASE_URL: readFileSync(DATABASE_URL_FILE, 'utf8').trim() };
-  }
-
-  return process.env;
+  return {
+    ...process.env,
+    ...(DATABASE_URL_FILE && { DATABASE_URL: readFileSync(DATABASE_URL_FILE, 'utf8').trim() }),
+    ...(BETTER_AUTH_SECRET_FILE && {
+      BETTER_AUTH_SECRET: readFileSync(BETTER_AUTH_SECRET_FILE, 'utf8').trim(),
+    }),
+  };
 }

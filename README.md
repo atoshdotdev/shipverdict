@@ -2,23 +2,28 @@
 
 ## Development
 
-Use Node.js 26 and run `vp install`. Copy `apps/api/.env.example` to `apps/api/.env` for local PostgreSQL and API settings.
+Use Node.js 26 and run `vp install`. Copy `apps/api/.env.example` to `apps/api/.env` for local PostgreSQL and API settings. Generate a `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. Set `BETTER_AUTH_URL` to the browser-facing origin, which is `http://localhost:5173` for the default Vite setup.
 
 ```bash
 docker compose --env-file apps/api/.env -f compose.dev.yaml up -d --wait postgres
+vp run --no-cache @shipverdict/api#db:migrate
 vp run @shipverdict/api#dev
 vp run dev
 ```
 
 Run the API and web servers in separate terminals. Swagger UI is at `http://127.0.0.1:3000/docs`, with JSON at `/docs/json`. API features live in `apps/api/src/modules`, and shared Zod schemas live in `packages/contracts`.
 
-Use `vp run @shipverdict/api#db:generate` to generate SQL and `vp run @shipverdict/api#db:migrate` to apply reviewed migrations. Migration execution uses `DATABASE_URL`.
+Organize frontend code by feature under `apps/web/src/features`. Keep route entry points in `apps/web/src/routes` and shared clients and utilities in `apps/web/src/lib`.
+
+Use `vp run @shipverdict/api#db:generate` to generate SQL and `vp run --no-cache @shipverdict/api#db:migrate` to apply reviewed migrations. Migration execution uses `DATABASE_URL`.
+
+Fastify serves Better Auth at `/api/auth`. The React client is exported from `apps/web/src/lib/auth-client.ts` and uses the same-origin `/api` proxy. Sign-in providers and sign-up flows can be configured in the API auth module.
 
 Run `vp run ready` to check, test, and build the workspace.
 
 ## Run the full stack with Docker
 
-On first setup, run `cp .env.production.example .env` from the repository root. Then start the web app, API, and PostgreSQL with their production configuration.
+On first setup, run `cp .env.production.example .env` from the repository root and set `BETTER_AUTH_SECRET` using a separately generated value. Then start the web app, API, and PostgreSQL with their production configuration.
 
 ```bash
 docker compose up --build -d --wait

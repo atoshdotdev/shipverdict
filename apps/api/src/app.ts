@@ -10,6 +10,7 @@ import Fastify from 'fastify';
 import { configData, configSchema } from './config/index.ts';
 import { loggingOptions } from './config/logging.ts';
 import { registerDatabase } from './database/index.ts';
+import { authRoutes } from './modules/auth/routes.ts';
 import { healthRoutes } from './modules/health/routes.ts';
 
 export function buildApp() {
@@ -38,6 +39,7 @@ export function buildApp() {
       api.setValidatorCompiler(validatorCompiler);
       api.setSerializerCompiler(serializerCompiler);
       api.register(healthRoutes);
+      api.register(authRoutes, { prefix: '/auth' });
     },
     { prefix: '/api' },
   );

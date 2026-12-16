@@ -31,8 +31,14 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL_FILE: /run/secrets/database_url
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL in .env}
+      BETTER_AUTH_SECRET_FILE: /run/secrets/better_auth_secret
     secrets:
       - source: database_url
+        uid: '1000'
+        gid: '1000'
+        mode: 0400
+      - source: better_auth_secret
         uid: '1000'
         gid: '1000'
         mode: 0400
@@ -71,6 +77,8 @@ networks:
 secrets:
   database_url:
     environment: DATABASE_URL
+  better_auth_secret:
+    environment: BETTER_AUTH_SECRET
   postgres_password:
     environment: POSTGRES_PASSWORD
 

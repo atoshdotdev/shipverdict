@@ -7,6 +7,7 @@ catalogMode: manual
 
 catalog:
   '@types/node': ^26.6.5
+  better-auth: 1.7.30
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plus: 1.9.0
