@@ -1,6 +1,7 @@
+import { defineRelationsPart } from 'drizzle-orm';
 import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core';
 
-export const user = pgTable('user', {
+export const users = pgTable('users', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
@@ -13,8 +14,8 @@ export const user = pgTable('user', {
     .notNull(),
 });
 
-export const session = pgTable(
-  'session',
+export const sessions = pgTable(
+  'sessions',
   {
     id: text('id').primaryKey(),
     expiresAt: timestamp('expires_at').notNull(),
@@ -27,20 +28,20 @@ export const session = pgTable(
     userAgent: text('user_agent'),
     userId: text('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => users.id, { onDelete: 'cascade' }),
   },
-  (table) => [index('session_userId_idx').on(table.userId)],
+  (table) => [index('sessions_user_id_idx').on(table.userId)],
 );
 
-export const account = pgTable(
-  'account',
+export const accounts = pgTable(
+  'accounts',
   {
     id: text('id').primaryKey(),
     accountId: text('account_id').notNull(),
     providerId: text('provider_id').notNull(),
     userId: text('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+      .references(() => users.id, { onDelete: 'cascade' }),
     accessToken: text('access_token'),
     refreshToken: text('refresh_token'),
     idToken: text('id_token'),
@@ -53,11 +54,11 @@ export const account = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [index('account_userId_idx').on(table.userId)],
+  (table) => [index('accounts_user_id_idx').on(table.userId)],
 );
 
-export const verification = pgTable(
-  'verification',
+export const verifications = pgTable(
+  'verifications',
   {
     id: text('id').primaryKey(),
     identifier: text('identifier').notNull(),
@@ -69,5 +70,21 @@ export const verification = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [index('verification_identifier_idx').on(table.identifier)],
+  (table) => [index('verifications_identifier_idx').on(table.identifier)],
+);
+
+export const authRelations = defineRelationsPart(
+  { users, sessions, accounts, verifications },
+  (r) => ({
+    users: {
+      sessions: r.many.sessions({ from: r.users.id, to: r.sessions.userId }),
+      accounts: r.many.accounts({ from: r.users.id, to: r.accounts.userId }),
+    },
+    sessions: {
+      user: r.one.users({ from: r.sessions.userId, to: r.users.id }),
+    },
+    accounts: {
+      user: r.one.users({ from: r.accounts.userId, to: r.users.id }),
+    },
+  }),
 );
