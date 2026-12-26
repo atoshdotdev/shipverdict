@@ -1,7 +1,8 @@
-import { defineConfig } from 'vite-plus';
+import { defaultServerConditions, defineConfig } from 'vite-plus';
 import pluginQuery from '@tanstack/eslint-plugin-query';
 
 export default defineConfig({
+  ssr: { resolve: { conditions: [...defaultServerConditions, 'shipverdict-source'] } },
   staged: {
     '*': 'vp check --fix',
   },

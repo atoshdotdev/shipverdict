@@ -1,6 +1,6 @@
 # Build and deployment
 
-The API runs compiled ESM in Node. Vite bundles the web app. Both builds compile contracts through TypeScript project references, so the API deployment loads shared packages from `dist`. In development, `shipverdict-source` lets both apps watch the shared TypeScript directly.
+The API runs compiled ESM in Node. Vite bundles the web app. Both builds compile `@shipverdict/contracts` through TypeScript project references. The web build also compiles `@shipverdict/api-client` and bundles it with the app. The API loads contracts from `dist`. In development, `shipverdict-source` lets both apps watch the shared TypeScript directly.
 
 ## Run the full stack with Docker
 

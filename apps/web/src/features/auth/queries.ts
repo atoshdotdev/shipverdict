@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
-import { fetchAuthProviders, fetchSession } from './api';
+import { apiClient } from '@/lib/api-client';
+import { fetchSession } from './api';
 
 export const sessionQueryOptions = queryOptions({
   queryKey: ['auth', 'session'],
@@ -12,7 +13,7 @@ export const sessionQueryOptions = queryOptions({
 
 export const authProvidersQueryOptions = queryOptions({
   queryKey: ['auth', 'providers'],
-  queryFn: ({ signal }) => fetchAuthProviders(signal),
+  queryFn: ({ signal }) => apiClient.auth.listProviders({ signal }),
   staleTime: 5 * 60 * 1000,
   retry: false,
   networkMode: 'always',

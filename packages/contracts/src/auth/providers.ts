@@ -4,4 +4,11 @@ export const authProvidersResponseSchema = z.object({
   providers: z.array(z.enum(['google'])),
 });
 
-export type AuthProvider = z.infer<typeof authProvidersResponseSchema>['providers'][number];
+export type AuthProvidersResponse = z.infer<typeof authProvidersResponseSchema>;
+export type AuthProvider = AuthProvidersResponse['providers'][number];
+
+export const listAuthProviders = {
+  method: 'GET',
+  path: '/auth/providers',
+  response: { 200: authProvidersResponseSchema },
+} as const;

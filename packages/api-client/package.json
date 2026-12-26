@@ -1,0 +1,31 @@
+{
+  "name": "@shipverdict/api-client",
+  "private": true,
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "shipverdict-source": "./src/index.ts",
+      "default": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@shipverdict/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "ky": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "ky": "catalog:"
+  }
+}

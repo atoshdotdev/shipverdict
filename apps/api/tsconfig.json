@@ -14,5 +14,6 @@
     "rewriteRelativeImportExtensions": true
   },
   "include": ["src"],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx"],
   "references": [{ "path": "../../packages/contracts" }]
 }

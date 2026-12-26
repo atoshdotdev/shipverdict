@@ -13,6 +13,7 @@
     "@mantine/dates": "^9.9.0",
     "@mantine/hooks": "^9.9.0",
     "@phosphor-icons/react": "^2.1.10",
+    "@shipverdict/api-client": "workspace:*",
     "@shipverdict/contracts": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-query-devtools": "^5.108.4",
@@ -20,7 +21,7 @@
     "@tanstack/react-router-devtools": "^1.167.4",
     "better-auth": "catalog:",
     "dayjs": "^1.11.23",
-    "ky": "^2.3.0",
+    "ky": "catalog:",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

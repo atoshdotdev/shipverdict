@@ -39,7 +39,7 @@ export function buildApp() {
       api.setValidatorCompiler(validatorCompiler);
       api.setSerializerCompiler(serializerCompiler);
       api.register(healthRoutes);
-      api.register(authRoutes, { prefix: '/auth' });
+      api.register(authRoutes);
     },
     { prefix: '/api' },
   );

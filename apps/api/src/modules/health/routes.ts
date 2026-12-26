@@ -1,33 +1,29 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
-import { healthResponseSchema, type HealthResponse } from '@shipverdict/contracts';
+import { checkHealth, checkReadiness } from '@shipverdict/contracts';
 import { sql } from 'drizzle-orm';
-import { z } from 'zod/v4';
 
 export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
-  app.get(
-    '/health',
-    {
-      schema: {
-        summary: 'Check API health',
-        response: { 200: healthResponseSchema },
-      },
+  app.route({
+    method: checkHealth.method,
+    url: checkHealth.path,
+    schema: {
+      summary: 'Check API health',
+      response: checkHealth.response,
     },
-    async (): Promise<HealthResponse> => ({ status: 'ok' }),
-  );
+    async handler() {
+      return { status: 'ok' } as const;
+    },
+  });
 
-  app.get(
-    '/ready',
-    {
-      logLevel: 'warn',
-      schema: {
-        summary: 'Check API readiness and PostgreSQL connectivity',
-        response: {
-          200: healthResponseSchema,
-          503: z.object({ status: z.literal('unavailable') }),
-        },
-      },
+  app.route({
+    method: checkReadiness.method,
+    url: checkReadiness.path,
+    logLevel: 'warn',
+    schema: {
+      summary: 'Check API readiness and PostgreSQL connectivity',
+      response: checkReadiness.response,
     },
-    async (request, reply) => {
+    async handler(request, reply) {
       try {
         await app.db.execute(sql`select 1`);
         return reply.code(200).send({ status: 'ok' });
@@ -36,5 +32,5 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
         return reply.code(503).send({ status: 'unavailable' });
       }
     },
-  );
+  });
 };

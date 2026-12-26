@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import fastifyEnv from '@fastify/env';
 import Fastify from 'fastify';
 import { expect, test } from 'vite-plus/test';
-import { configSchema } from '../src/config/index.ts';
-import { getSocialProviders } from '../src/modules/auth/providers.ts';
+import { configSchema } from '../../config/index.ts';
+import { getSocialProviders } from './providers.ts';
 
 async function providers(env: Record<string, string | undefined>) {
   const app = Fastify();

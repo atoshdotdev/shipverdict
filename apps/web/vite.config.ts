@@ -23,6 +23,7 @@ export default defineConfig(({ command, isPreview }) => ({
   plugins: [
     tanstackRouter({
       target: 'react',
+      routeFileIgnorePattern: '\\.test\\.tsx?$',
       autoCodeSplitting: true,
     }),
     react(),

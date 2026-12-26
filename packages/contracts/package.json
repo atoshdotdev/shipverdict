@@ -6,6 +6,7 @@
     "!dist/.tsbuildinfo"
   ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "shipverdict-source": "./src/index.ts",
