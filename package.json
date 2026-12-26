@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "ready": "vp check && vp test && vp run -r build",
-    "dev": "vp run @shipverdict/web#dev",
     "prepare": "vp config"
   },
   "devDependencies": {

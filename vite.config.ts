@@ -1,6 +1,8 @@
 import { defaultServerConditions, defineConfig } from 'vite-plus';
 import pluginQuery from '@tanstack/eslint-plugin-query';
 
+const compose = 'docker compose --env-file apps/api/.env -f compose.dev.yaml';
+
 export default defineConfig({
   ssr: { resolve: { conditions: [...defaultServerConditions, 'shipverdict-source'] } },
   staged: {
@@ -49,5 +51,20 @@ export default defineConfig({
   },
   run: {
     cache: true,
+    tasks: {
+      dev: {
+        dependsOn: ['db'],
+        command:
+          'vp run --no-cache --parallel --log labeled -F @shipverdict/web -F @shipverdict/api dev',
+        cache: false,
+      },
+      web: { command: 'vp run --no-cache @shipverdict/web#dev', cache: false },
+      api: { command: 'vp run --no-cache @shipverdict/api#dev', cache: false },
+      db: { command: `${compose} up -d --wait postgres`, cache: false },
+      'db:stop': { command: `${compose} stop postgres`, cache: false },
+      'db:logs': { command: `${compose} logs -f postgres`, cache: false },
+      migrate: { command: 'vp run --no-cache @shipverdict/api#db:migrate', cache: false },
+      generate: { command: 'vp run --no-cache @shipverdict/api#db:generate', cache: false },
+    },
   },
 });

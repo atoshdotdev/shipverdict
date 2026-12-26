@@ -2,16 +2,45 @@
 
 ## Development
 
-Use Node.js 26 and run `vp install`. Copy `apps/api/.env.example` to `apps/api/.env` for local PostgreSQL and API settings. Generate a `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. Set `BETTER_AUTH_URL` to the browser-facing origin, which is `http://localhost:5173` for the default Vite setup.
+Run **`vpr dev`** from the repository root for daily development. It starts PostgreSQL with Docker Compose, waits for the database health check, then runs the API and web dev servers in parallel. Open [ShipVerdict](http://localhost:5173) or [Swagger UI](http://127.0.0.1:3000/docs). The OpenAPI document is at [`/docs/json`](http://127.0.0.1:3000/docs/json).
+
+Press Ctrl+C to stop both servers. PostgreSQL stays running in the background. Run `vpr db:stop` to stop it and keep your data.
+
+### First run
+
+Use Node.js 26, Vite+, and Docker with Compose. From the repository root, run `vp install`. If you don't have `apps/api/.env` yet, copy `apps/api/.env.example` there and set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`. Keep `BETTER_AUTH_URL=http://localhost:5173` for the default web origin.
 
 ```bash
-docker compose --env-file apps/api/.env -f compose.dev.yaml up -d --wait postgres
-vp run --no-cache @shipverdict/api#db:migrate
-vp run @shipverdict/api#dev
-vp run dev
+vpr db
+vpr migrate
+vpr dev
 ```
 
-Run the API and web servers in separate terminals. Swagger UI is at `http://127.0.0.1:3000/docs`, with JSON at `/docs/json`. API features live in `apps/api/src/modules`, and shared Zod schemas live in `packages/contracts`.
+Starting the stack reuses a running development database. Migrations are explicit. Check that `DATABASE_URL` points to your development database before running `vpr migrate`.
+
+### Development commands
+
+Run **`vpr`** without arguments to search the task menu. Use the arrow keys and Enter to run a task.
+
+| Command        | Action                                                    |
+| -------------- | --------------------------------------------------------- |
+| `vpr dev`      | Start PostgreSQL, the API, and the web app                |
+| `vpr web`      | Start only the Vite web server                            |
+| `vpr api`      | Start only the API in Node watch mode                     |
+| `vpr db`       | Start PostgreSQL in the background and wait until healthy |
+| `vpr db:logs`  | Follow PostgreSQL logs until Ctrl+C                       |
+| `vpr db:stop`  | Stop the development database without removing its volume |
+| `vpr generate` | Generate a Drizzle migration from schema changes          |
+| `vpr migrate`  | Apply pending migrations to `DATABASE_URL`                |
+| `vpr ready`    | Check, test, and build the workspace                      |
+
+For separate logs, run `vpr db` once, then `vpr api` and `vpr web` in separate terminals. If you manage PostgreSQL yourself, skip `vpr db` and use the individual app commands.
+
+[Vite+ Run](https://viteplus.dev/guide/run) provides `vpr` as shorthand for `vp run`. The built-in [`vp dev`](https://viteplus.dev/guide/dev) always starts Vite. The root [tasks](https://viteplus.dev/config/run) live in `vite.config.ts`. Preview a command with `vpr --dry-run dev`.
+
+### Project layout
+
+API features live in `apps/api/src/modules`, and shared Zod schemas live in `packages/contracts`.
 
 Organize frontend code by feature under `apps/web/src/features`. Keep route entry points in `apps/web/src/routes` and shared clients and utilities in `apps/web/src/lib`.
 
@@ -23,7 +52,7 @@ Each app passes its configured Ky instance to `createApiClient(http)`. The app o
 
 ## Database and authentication
 
-Use plural `snake_case` for PostgreSQL table names. Run `vp run @shipverdict/api#db:generate` to generate SQL and `vp run --no-cache @shipverdict/api#db:migrate` to apply reviewed migrations. Migration execution uses `DATABASE_URL`.
+Use plural `snake_case` for PostgreSQL table names. Run `vpr generate` to generate SQL, review it, then run `vpr migrate` to apply the migration.
 
 Fastify serves Better Auth at `/api/auth`. The React client is exported from `apps/web/src/lib/auth-client.ts` and uses the same-origin `/api` proxy.
 
@@ -33,7 +62,7 @@ Google sign-in is disabled by default. To enable it, create a [Google OAuth web 
 
 Keep domain tests next to the implementation as `*.test.ts` or `*.test.tsx`. Keep tests that span domains in the app or package's `tests/` directory and shared setup in `tests/helpers/`. For example, auth and health route tests live in their respective modules, while `apps/api/tests/openapi.test.ts` checks both domains.
 
-Run `vp check` to lint and type-check tests, `vp test` to run them, or `vp run ready` to also build the workspace. The root TypeScript configuration checks tests without emitting files. Production projects exclude test files.
+Run `vp check` to lint and type-check tests, `vp test` to run them, or `vpr ready` to also build the workspace. The root TypeScript configuration checks tests without emitting files. Production projects exclude test files.
 
 ## Run the full stack with Docker
 
