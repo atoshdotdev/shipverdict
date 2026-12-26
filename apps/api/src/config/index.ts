@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { defaultLogLevel, logLevels } from './logging.ts';
 
-interface ApiConfig {
+export interface ApiConfig {
   HOST: string;
   PORT: number;
   DATABASE_URL: string;
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
+  GOOGLE_ENABLED: boolean;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_CLIENT_SECRET_FILE?: string;
   LOG_LEVEL: (typeof logLevels)[number];
 }
 
@@ -25,6 +29,10 @@ export const configSchema = {
     DATABASE_URL: { type: 'string', pattern: '^postgres(?:ql)?://\\S+$' },
     BETTER_AUTH_URL: { type: 'string', pattern: '^https?://[^/?#@\\s]+/?$' },
     BETTER_AUTH_SECRET: { type: 'string', minLength: 32 },
+    GOOGLE_ENABLED: { type: 'boolean', default: false },
+    GOOGLE_CLIENT_ID: { type: 'string' },
+    GOOGLE_CLIENT_SECRET: { type: 'string' },
+    GOOGLE_CLIENT_SECRET_FILE: { type: 'string' },
     LOG_LEVEL: { type: 'string', enum: logLevels, default: defaultLogLevel },
   },
 };

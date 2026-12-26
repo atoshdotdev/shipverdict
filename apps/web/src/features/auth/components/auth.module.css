@@ -1,0 +1,14 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-block-size: calc(100svh - 4rem);
+  padding: 2rem 1rem;
+}
+
+.panel {
+  inline-size: min(100%, 26rem);
+}
+
+.heading {
+  letter-spacing: -0.025em;
+}

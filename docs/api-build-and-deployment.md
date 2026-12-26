@@ -19,3 +19,15 @@ Both Dockerfiles use the repository root as the build context. pnpm installs the
 Compose reads `POSTGRES_PASSWORD`, `DATABASE_URL`, and `BETTER_AUTH_SECRET` from the local environment and provides each as a file under `/run/secrets` in the service that needs it. The corresponding `_FILE` variables point to those files.
 
 For deployment, supply real credentials, terminate HTTPS at your production ingress, and set `BETTER_AUTH_URL` to the public HTTPS origin. Use that same origin to serve the web app and proxy `/api/auth`. Apply the reviewed Drizzle migrations to the target database before serving authentication traffic.
+
+## Configure Google sign-in
+
+Google sign-in is disabled by default. **Existing deployments must set `GOOGLE_ENABLED=true` to keep Google sign-in working after upgrading.** Credentials alone no longer enable it.
+
+1. Set `GOOGLE_ENABLED=true`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the root Compose `.env`. The API fails to start if either credential is missing or blank while Google is enabled.
+2. In Google Cloud, register the instance's public origin (`BETTER_AUTH_URL`) followed by `/api/auth/callback/google` as an authorized redirect URI.
+3. Run `docker compose up -d --wait api` to apply environment changes to an existing installation. The first successful sign-in creates a user account.
+
+If you mount a secret file into the API container, set `GOOGLE_CLIENT_SECRET_FILE` in the container environment to its path. This file takes precedence over `GOOGLE_CLIENT_SECRET`.
+
+Set `GOOGLE_ENABLED=false` to disable Google without removing credentials. The API skips reading the Google secret file and omits Google from `GET /api/auth/providers`. With Google disabled, there are currently no sign-in options. The browser reads the provider list from the API, so changes require no frontend rebuild.

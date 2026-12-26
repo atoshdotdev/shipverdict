@@ -1,7 +1,2 @@
-import { z } from 'zod/v4';
-
-export const healthResponseSchema = z.object({
-  status: z.literal('ok'),
-});
-
-export type HealthResponse = z.infer<typeof healthResponseSchema>;
+export { authProvidersResponseSchema, type AuthProvider } from './auth/providers.ts';
+export { healthResponseSchema, type HealthResponse } from './health/response.ts';

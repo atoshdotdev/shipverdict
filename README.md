@@ -17,7 +17,9 @@ Organize frontend code by feature under `apps/web/src/features`. Keep route entr
 
 Use plural `snake_case` for PostgreSQL table names. Run `vp run @shipverdict/api#db:generate` to generate SQL and `vp run --no-cache @shipverdict/api#db:migrate` to apply reviewed migrations. Migration execution uses `DATABASE_URL`.
 
-Fastify serves Better Auth at `/api/auth`. The React client is exported from `apps/web/src/lib/auth-client.ts` and uses the same-origin `/api` proxy. Sign-in providers and sign-up flows can be configured in the API auth module.
+Fastify serves Better Auth at `/api/auth`. The React client is exported from `apps/web/src/lib/auth-client.ts` and uses the same-origin `/api` proxy.
+
+Google sign-in is disabled by default. To enable it, create a [Google OAuth web application client](https://developers.google.com/identity/protocols/oauth2/web-server) and set `GOOGLE_ENABLED=true`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in `apps/api/.env`. Register `http://localhost:5173/api/auth/callback/google` as an authorized redirect URI for the default Vite origin. Restart the API and visit `/login`. The first successful Google sign-in creates a ShipVerdict account.
 
 Run `vp run ready` to check, test, and build the workspace.
 

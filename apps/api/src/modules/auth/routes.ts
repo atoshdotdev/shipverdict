@@ -1,11 +1,36 @@
+import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
+import { authProvidersResponseSchema } from '@shipverdict/contracts';
 import { fromNodeHeaders } from 'better-auth/node';
-import type { FastifyPluginAsync } from 'fastify';
 import { createAuth } from './auth.ts';
+import { getSocialProviders } from './providers.ts';
 
-export const authRoutes: FastifyPluginAsync = async (app) => {
+export const authRoutes: FastifyPluginAsyncZod = async (app) => {
   const { BETTER_AUTH_URL, BETTER_AUTH_SECRET } = app.config;
-  const auth = createAuth(app.db, { baseURL: BETTER_AUTH_URL, secret: BETTER_AUTH_SECRET });
+  const socialProviders = getSocialProviders(app.config);
+  const enabledProviders = authProvidersResponseSchema.parse({
+    providers: Object.keys(socialProviders),
+  });
+
+  const auth = createAuth(app.db, {
+    baseURL: BETTER_AUTH_URL,
+    secret: BETTER_AUTH_SECRET,
+    socialProviders,
+  });
+
   await auth.$context;
+
+  app.get(
+    '/providers',
+    {
+      schema: {
+        summary: 'List enabled sign-in providers',
+        response: { 200: authProvidersResponseSchema },
+      },
+    },
+    async (_request, reply) => {
+      return reply.header('Cache-Control', 'no-store').send(enabledProviders);
+    },
+  );
 
   // Better Auth parses the request body according to its content type.
   app.removeAllContentTypeParsers();
