@@ -26,7 +26,7 @@ export function buildApp() {
 
   app.register(fastifySwagger, {
     openapi: {
-      openapi: '3.1.0',
+      openapi: '3.2.1',
       info: { title: 'ShipVerdict API', version: '0.0.0' },
     },
     transform: jsonSchemaTransform,
