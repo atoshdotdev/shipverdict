@@ -3,6 +3,8 @@ import { checkHealth, checkReadiness } from '@shipverdict/contracts';
 import { sql } from 'drizzle-orm';
 
 export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
+  const { db } = app;
+
   app.route({
     method: checkHealth.method,
     url: checkHealth.path,
@@ -25,7 +27,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async handler(request, reply) {
       try {
-        await app.db.execute(sql`select 1`);
+        await db.execute(sql`select 1`);
         return reply.code(200).send({ status: 'ok' });
       } catch (error) {
         request.log.error({ err: error }, 'PostgreSQL readiness check failed');

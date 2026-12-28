@@ -9,7 +9,7 @@ import {
 import Fastify from 'fastify';
 import { configData, configSchema } from './config/index.ts';
 import { loggingOptions } from './config/logging.ts';
-import { registerDatabase } from './database/index.ts';
+import { databasePlugin } from './database/index.ts';
 import { authRoutes } from './modules/auth/routes.ts';
 import { healthRoutes } from './modules/health/routes.ts';
 
@@ -21,8 +21,9 @@ export function buildApp() {
   app.after(async (error) => {
     if (error) throw error;
     app.log.level = app.config.LOG_LEVEL;
-    registerDatabase(app);
   });
+
+  app.register(databasePlugin);
 
   app.register(fastifySwagger, {
     openapi: {

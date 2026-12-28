@@ -4,7 +4,7 @@ import { startApp } from '../../../tests/helpers/start-app.ts';
 test('health and readiness report database availability', async () => {
   const app = await startApp();
   const execute = vi.spyOn(app.db, 'execute');
-  execute.mockResolvedValueOnce({ command: 'SELECT', rowCount: 1, oid: 0, fields: [], rows: [] });
+  execute.mockResolvedValueOnce({ command: 'SELECT', rowCount: 1, columns: [], rows: [] });
   execute.mockRejectedValueOnce(new Error('offline'));
 
   const health = await app.inject('/api/health');
