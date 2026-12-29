@@ -1,8 +1,20 @@
-import { drizzle, type PostgresDatabase } from 'drizzle-orm/postgres';
+import { drizzle } from 'drizzle-orm/postgres';
 import fp from 'fastify-plugin';
 import { authRelations } from '../modules/auth/schema.ts';
 
-export type Database = PostgresDatabase<typeof authRelations>;
+export function createDatabase(url: string) {
+  return drizzle({
+    connection: {
+      url,
+      connectTimeout: 3000,
+      acquireTimeoutMillis: 3000,
+      reconnect: { acquireTimeoutMs: 3000 },
+    },
+    relations: authRelations,
+  });
+}
+
+export type Database = ReturnType<typeof createDatabase>;
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -12,23 +24,7 @@ declare module 'fastify' {
 
 export const databasePlugin = fp(
   async (app) => {
-    const db = drizzle({
-      connection: {
-        url: app.config.DATABASE_URL,
-        connectTimeout: 3000,
-        acquireTimeoutMillis: 3000,
-        reconnect: false,
-        plugins: [
-          {
-            name: 'log-disconnect',
-            onDisconnect({ error }) {
-              if (error) app.log.error({ err: error }, 'PostgreSQL connection failed');
-            },
-          },
-        ],
-      },
-      relations: authRelations,
-    });
+    const db = createDatabase(app.config.DATABASE_URL);
 
     app.decorate('db', db);
     app.addHook('onClose', () => db.$client.end());
