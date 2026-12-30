@@ -26,7 +26,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"],
-  "exclude": ["**/*.test.ts", "**/*.test.tsx"],
+  "include": ["src", "tests", "**/*.test.ts", "**/*.test.tsx"],
   "references": [{ "path": "../../packages/api-client" }, { "path": "../../packages/contracts" }]
 }

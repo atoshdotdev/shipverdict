@@ -1,4 +1,5 @@
 import type { AuthProvider } from '@shipverdict/contracts';
+import { useTranslation } from 'react-i18next';
 import { AuthPanel } from './auth-panel';
 import { SocialSignInButtons } from './social-sign-in-buttons';
 
@@ -9,14 +10,11 @@ export function SignInPage({
   providers: readonly AuthProvider[];
   oauthError?: string;
 }) {
+  const { t } = useTranslation('auth');
   return (
     <AuthPanel
-      title="Sign in to ShipVerdict"
-      description={
-        providers.length > 0
-          ? 'You can also create a ShipVerdict account with any option below.'
-          : undefined
-      }
+      title={t(($) => $.signIn.title)}
+      description={providers.length > 0 ? t(($) => $.signIn.description) : undefined}
     >
       <SocialSignInButtons providers={providers} oauthError={oauthError} />
     </AuthPanel>

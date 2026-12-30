@@ -62,7 +62,9 @@ Google sign-in is disabled by default. To enable it, create a [Google OAuth web 
 
 Keep domain tests next to the implementation as `*.test.ts` or `*.test.tsx`. Keep tests that span domains in the app or package's `tests/` directory and shared setup in `tests/helpers/`. For example, auth and health route tests live in their respective modules, while `apps/api/tests/openapi.test.ts` checks both domains.
 
-Run `vp check` to lint and type-check tests, `vp test` to run them, or `vpr ready` to also build the workspace. The root TypeScript configuration checks tests without emitting files. Production projects exclude test files.
+Run `vp check` to lint and type-check tests, `vp test` to run them, or `vp run ready` to also build the workspace.
+
+The root TypeScript configuration checks API and shared package tests using NodeNext resolution. The web app checks frontend tests using bundler resolution, including during the web build. Frontend tests can use extensionless imports and the `@/` alias even when you run `vp test` from the repository root. Vite leaves test files out of the production bundle unless application code imports them.
 
 ## Run the full stack with Docker
 
@@ -73,3 +75,20 @@ docker compose up --build -d --wait
 ```
 
 Open the app at `http://127.0.0.1:8080`. See [Build and deployment](docs/api-build-and-deployment.md) for configuration and deployment details.
+
+## Web translations
+
+English is the initial and fallback language. Add shared labels to [common.ts](apps/web/src/i18n/en/common.ts) and feature copy to its own namespace, such as [auth.ts](apps/web/src/i18n/en/auth.ts). Keep the English objects typed with `as const` so TypeScript can check keys and interpolation names.
+
+Use `useTranslation()` for shared labels or pass the feature namespace. Translate whole sentences, including accessible labels and error messages. Keep values such as provider names separate from the wording.
+
+```tsx
+const { t } = useTranslation('auth');
+return <Button>{t(($) => $.signIn.continueWith, { provider: 'Google' })}</Button>;
+```
+
+Oxlint uses [eslint-plugin-i18next](https://github.com/edvardchen/eslint-plugin-i18next) to warn about hardcoded JSX text, template literals in JSX and selected UI props listed in [vite.config.ts](vite.config.ts). The rule skips strings outside JSX, so remember to translate standalone option labels and other UI copy defined in variables.
+
+To add a feature, export its namespace from each language's [index.ts](apps/web/src/i18n/en/index.ts). The app derives the namespace list from English.
+
+To add a language, create a sibling of `en` under [src/i18n](apps/web/src/i18n), mirror the namespaces and keys, and preserve placeholders like `{{provider}}`. Import that language's default export once and add it to `resources` (for example, `{ en, fr }`) in [index.ts](apps/web/src/i18n/index.ts). Call `i18n.changeLanguage(code)` to switch without reloading. Startup stays in English until you replace the fixed `lng` with a saved preference or browser language.

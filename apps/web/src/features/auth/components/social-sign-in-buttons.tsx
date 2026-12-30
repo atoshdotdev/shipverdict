@@ -1,6 +1,7 @@
 import { Alert, Button, Stack } from '@mantine/core';
 import type { AuthProvider } from '@shipverdict/contracts';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { authClient } from '@/lib/auth-client';
 import googleIcon from '../assets/google.svg';
 
@@ -15,6 +16,7 @@ export function SocialSignInButtons({
   providers: readonly AuthProvider[];
   oauthError?: string;
 }) {
+  const { t } = useTranslation('auth');
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [signInFailed, setSignInFailed] = useState<boolean>();
   const failure = signInFailed ?? Boolean(oauthError);
@@ -38,8 +40,8 @@ export function SocialSignInButtons({
 
   if (providers.length === 0) {
     return (
-      <Alert color="gray" title="Sign-in unavailable">
-        Ask your instance administrator to enable a sign-in provider.
+      <Alert color="gray" title={t(($) => $.signIn.unavailableTitle)}>
+        {t(($) => $.signIn.unavailableDescription)}
       </Alert>
     );
   }
@@ -47,8 +49,8 @@ export function SocialSignInButtons({
   return (
     <Stack gap="md">
       {failure && (
-        <Alert color="red" title="Sign-in didn’t complete" role="alert">
-          Try signing in again.
+        <Alert color="red" title={t(($) => $.signIn.errorTitle)} role="alert">
+          {t(($) => $.signIn.errorDescription)}
         </Alert>
       )}
       <Stack gap="sm">
@@ -62,7 +64,7 @@ export function SocialSignInButtons({
             aria-busy={isSigningIn}
             onClick={() => void signIn(provider)}
           >
-            Continue with {providerDetails[provider].name}
+            {t(($) => $.signIn.continueWith, { provider: providerDetails[provider].name })}
           </Button>
         ))}
       </Stack>

@@ -2,17 +2,22 @@ import { Button, Skeleton } from '@mantine/core';
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AuthPanel } from './auth-panel';
 
 export function AuthPending() {
+  const { t } = useTranslation('auth');
+
   return (
-    <AuthPanel title="Checking sign-in" description="Loading your session and sign-in options.">
+    <AuthPanel title={t(($) => $.pending.title)} description={t(($) => $.pending.description)}>
       <Skeleton height={40} width={180} aria-hidden />
     </AuthPanel>
   );
 }
 
 export function AuthRouteError({ reset }: { reset: () => void }) {
+  const { t } = useTranslation('auth');
+  const { t: tCommon } = useTranslation();
   const router = useRouter();
   const { reset: resetQueryError } = useQueryErrorResetBoundary();
 
@@ -21,9 +26,12 @@ export function AuthRouteError({ reset }: { reset: () => void }) {
   }, [resetQueryError]);
 
   return (
-    <AuthPanel title="Couldn’t connect" description="Check your connection and try again.">
+    <AuthPanel
+      title={t(($) => $.connectionError.title)}
+      description={t(($) => $.connectionError.description)}
+    >
       <Button variant="default" onClick={() => void router.invalidate().then(reset)}>
-        Try again
+        {tCommon(($) => $.tryAgain)}
       </Button>
     </AuthPanel>
   );

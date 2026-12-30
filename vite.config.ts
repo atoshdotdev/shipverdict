@@ -4,6 +4,7 @@ import pluginQuery from '@tanstack/eslint-plugin-query';
 const compose = 'docker compose --env-file apps/api/.env -f compose.dev.yaml';
 
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   ssr: { resolve: { conditions: [...defaultServerConditions, 'shipverdict-source'] } },
   staged: {
     '*': 'vp check --fix',
@@ -21,6 +22,32 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: ['dist/**', '**/routeTree.gen.ts'],
     overrides: [
+      {
+        files: ['apps/web/src/**/*.tsx', 'apps/web/src/**/*.jsx'],
+        jsPlugins: ['eslint-plugin-i18next'],
+        rules: {
+          'i18next/no-literal-string': [
+            'warn',
+            {
+              mode: 'jsx-only',
+              'should-validate-template': true,
+              words: { exclude: ['ShipVerdict'] },
+              'jsx-attributes': {
+                include: [
+                  'alt',
+                  'aria-label',
+                  'title',
+                  'placeholder',
+                  'label',
+                  'description',
+                  'error',
+                  'message',
+                ],
+              },
+            },
+          ],
+        },
+      },
       {
         files: ['apps/web/**'],
         plugins: ['react', 'typescript'],

@@ -8,16 +8,15 @@
     "customConditions": ["shipverdict-source"],
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
-    "paths": { "@/*": ["./apps/web/src/*"] },
     "esModuleInterop": true,
     "skipLibCheck": true
   },
   "include": [
     "**/*.config.ts",
-    "apps/web/src/vite-env.d.ts",
     "**/*.test.ts",
     "**/*.test.tsx",
     "apps/*/tests/**/*.ts",
     "packages/*/tests/**/*.ts"
-  ]
+  ],
+  "exclude": ["apps/web"]
 }
