@@ -23,6 +23,7 @@ services:
     networks: [frontend]
 
   api:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: apps/api/Dockerfile

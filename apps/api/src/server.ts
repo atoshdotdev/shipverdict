@@ -2,6 +2,10 @@ import { buildApp } from './app.ts';
 
 const app = buildApp();
 
+process.on('uncaughtExceptionMonitor', (error, origin) => {
+  app.log.fatal({ err: error, origin }, 'Unhandled process error');
+});
+
 try {
   await app.ready();
 
