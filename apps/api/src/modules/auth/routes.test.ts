@@ -17,3 +17,16 @@ test('Better Auth still serves session requests under /api/auth', async () => {
   expect(result.statusCode).toBe(200);
   expect(result.json()).toBeNull();
 });
+
+test.each([
+  ['GET', 'list'],
+  ['POST', 'create'],
+  ['POST', 'invite-member'],
+  ['POST', 'update-member-role'],
+  ['POST', 'delete'],
+] as const)('keeps Better Auth organization endpoints server-only: %s %s', async (method, path) => {
+  const app = await startApp();
+
+  const result = await app.inject({ method, url: `/api/auth/organization/${path}` });
+  expect(result.statusCode).toBe(404);
+});

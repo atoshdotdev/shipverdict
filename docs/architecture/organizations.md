@@ -1,6 +1,8 @@
 # Organizations and memberships
 
-**Planned for phase 1.** An instance is one deployment. A user has one identity within that instance and can hold a different membership in each organization. Every future project belongs to exactly one organization, including a solo developer's project.
+**Implemented** — The API registers Better Auth's organization plugin. Apply the [database migration](../../README.md#first-run) before running the updated API. Existing sessions start without an active organization. The plugin's HTTP endpoints stay disabled until ShipVerdict enforces permissions and records audit events.
+
+**Planned for phase 1** — The workflows below use one identity per user within an instance (one deployment). Each organization has its own memberships. Every future project belongs to exactly one organization, including a solo developer's project.
 
 ## First visit and navigation
 

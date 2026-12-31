@@ -1,5 +1,5 @@
 import { defineRelationsPart } from 'drizzle-orm';
-import { pgTable, text, timestamp, boolean, index } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, boolean, index, unique } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
   id: text('id').primaryKey(),
@@ -14,6 +14,57 @@ export const users = pgTable('users', {
     .notNull(),
 });
 
+export const organizations = pgTable('organizations', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  logo: text('logo'),
+  createdAt: timestamp('created_at').notNull(),
+  metadata: text('metadata'),
+});
+
+export const members = pgTable(
+  'members',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: text('role').default('member').notNull(),
+    createdAt: timestamp('created_at').notNull(),
+  },
+  (table) => [
+    unique().on(table.organizationId, table.userId),
+    index('members_user_id_idx').on(table.userId),
+  ],
+);
+
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: text('id').primaryKey(),
+    organizationId: text('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    role: text('role'),
+    status: text('status').default('pending').notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    inviterId: text('inviter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    index('invitations_organization_id_idx').on(table.organizationId),
+    index('invitations_email_idx').on(table.email),
+    index('invitations_inviter_id_idx').on(table.inviterId),
+  ],
+);
+
 export const sessions = pgTable(
   'sessions',
   {
@@ -26,6 +77,9 @@ export const sessions = pgTable(
       .notNull(),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
+    activeOrganizationId: text('active_organization_id').references(() => organizations.id, {
+      onDelete: 'set null',
+    }),
     userId: text('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
@@ -74,11 +128,31 @@ export const verifications = pgTable(
 );
 
 export const authRelations = defineRelationsPart(
-  { users, sessions, accounts, verifications },
+  { users, sessions, accounts, verifications, organizations, members, invitations },
   (r) => ({
     users: {
       sessions: r.many.sessions({ from: r.users.id, to: r.sessions.userId }),
       accounts: r.many.accounts({ from: r.users.id, to: r.accounts.userId }),
+      members: r.many.members({ from: r.users.id, to: r.members.userId }),
+      invitations: r.many.invitations({ from: r.users.id, to: r.invitations.inviterId }),
+    },
+    organizations: {
+      members: r.many.members({ from: r.organizations.id, to: r.members.organizationId }),
+      invitations: r.many.invitations({
+        from: r.organizations.id,
+        to: r.invitations.organizationId,
+      }),
+    },
+    members: {
+      organization: r.one.organizations({ from: r.members.organizationId, to: r.organizations.id }),
+      user: r.one.users({ from: r.members.userId, to: r.users.id }),
+    },
+    invitations: {
+      organization: r.one.organizations({
+        from: r.invitations.organizationId,
+        to: r.organizations.id,
+      }),
+      inviter: r.one.users({ from: r.invitations.inviterId, to: r.users.id }),
     },
     sessions: {
       user: r.one.users({ from: r.sessions.userId, to: r.users.id }),
