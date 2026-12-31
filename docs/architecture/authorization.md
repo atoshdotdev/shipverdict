@@ -1,6 +1,8 @@
 # Authorization
 
-**Planned.** ShipVerdict uses role-based access control (RBAC) scoped to the resource. Roles group permissions. Server-side operations check the permission for the requested action in the relevant organization or project.
+**Implemented** — Better Auth and the server share organization role definitions. The server's `canInOrganization` check looks up the authenticated user's current membership in the requested organization. Missing and unrecognized roles grant no access. Organization HTTP endpoints remain disabled.
+
+For member and invitation operations, use this check with the same transaction as the change. It scopes targets to the organization and reserves role changes and management of privileged members for owners. Invitations may grant Member or Admin, never Owner. Only owners may invite admins or revoke their invitations.
 
 ## Organization roles (phase 1)
 
@@ -13,7 +15,7 @@
 | Manage teams and create projects when available      | Yes   | Yes   | No     |
 | Manage security, billing and deletion when available | Yes   | No    | No     |
 
-Instance administrators manage the installation. That authority alone grants no access to private customer content. Protect the [last active owner](organizations.md) even when the actor has permission to manage ownership.
+**Planned safeguards and capabilities** — Teams, projects, billing, security settings and deletion come later. Instance administrators manage the installation. That authority alone grants no access to private customer content. Protect the [last active owner](organizations.md) even when the actor has permission to manage ownership.
 
 ## Project access (phase 6)
 

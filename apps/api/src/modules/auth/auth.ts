@@ -2,6 +2,7 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { betterAuth, type BetterAuthOptions } from 'better-auth/minimal';
 import { organization } from 'better-auth/plugins/organization';
 import type { Database } from '../../database/index.ts';
+import { organizationAccess, organizationRoles } from './organization-access.ts';
 import * as schema from './schema.ts';
 
 interface CreateAuthOptions {
@@ -12,6 +13,8 @@ interface CreateAuthOptions {
 
 export function createAuth(db: Database, options: CreateAuthOptions) {
   const organizations = organization({
+    ac: organizationAccess,
+    roles: organizationRoles,
     disableOrganizationDeletion: true,
     invitationExpiresIn: 7 * 24 * 60 * 60,
     requireEmailVerificationOnInvitation: true,
