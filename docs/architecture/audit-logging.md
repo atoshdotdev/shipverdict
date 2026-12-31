@@ -1,6 +1,12 @@
 # Audit logging
 
-**Planned for phase 1.** Owners and admins need to reconstruct changes to organization access. Provide a paginated, read-only history scoped to the organization.
+**Implemented** — PostgreSQL stores organization audit events. The server provides an insert-only writer. Business operations will start emitting events as each workflow is implemented. The paginated, read-only history for owners and admins is still planned.
+
+## Recording an event
+
+Call `recordAuditEvent(tx, event)` inside the same Drizzle transaction as the authorized change. Derive the actor from the authenticated session and use the affected organization's ID. Await the write and let failures abort the transaction. This keeps the event and the change together.
+
+The writer accepts only the fields defined for each action in [events.ts](../../apps/api/src/modules/audit/events.ts). Organization updates record changed field names. Member events retain user and membership IDs. Invitation events use a fingerprint for correlation because the original ID can grant access.
 
 ## What to record
 
@@ -11,7 +17,7 @@ Cover organization creation and settings, invitations and their outcomes, role a
 ## What to protect
 
 - Record only fields needed to explain the event. Exclude credentials, tokens, invitation links, authentication codes, raw request bodies and private evidence.
-- Preserve attribution after membership removal. Account deletion may require pseudonymized references.
+- Removing a membership leaves history intact. Foreign keys currently block hard deletion of referenced users and organizations. Resolve retention and pseudonymization before enabling permanent deletion.
 - Test that members without audit permissions and users from other organizations cannot read the history.
 
 ## Future events
