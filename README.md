@@ -1,5 +1,7 @@
 # ShipVerdict
 
+ShipVerdict helps teams decide whether a change is ready for production and see the evidence behind that decision. Start with the [documentation](docs/README.md) for current capabilities, the roadmap and design decisions.
+
 ## Development
 
 Run **`vpr dev`** from the repository root for daily development. It starts PostgreSQL with Docker Compose, waits for the database health check, then runs the API and web dev servers in parallel. Open [ShipVerdict](http://localhost:5173) or [Swagger UI](http://127.0.0.1:3000/docs). The OpenAPI document is at [`/docs/json`](http://127.0.0.1:3000/docs/json).
