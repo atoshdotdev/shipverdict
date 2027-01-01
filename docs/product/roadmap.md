@@ -22,7 +22,7 @@ See [current capabilities](../README.md). The sequence below describes planned w
 - [x] Organization management API and typed client
 - [x] Invitation lifecycle and acceptance API
 - [x] Membership management API and last-owner protection
-- [ ] Web onboarding and organization routes
+- [x] Web onboarding and organization routes
 - [ ] Organization switcher and settings
 - [ ] Member management and invitation screens, including link acceptance
 - [ ] Read-only audit history API and screen

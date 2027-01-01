@@ -12,9 +12,11 @@ const providerDetails: Record<AuthProvider, { name: string; icon: string }> = {
 export function SocialSignInButtons({
   providers,
   oauthError,
+  organization,
 }: {
   providers: readonly AuthProvider[];
   oauthError?: string;
+  organization?: string;
 }) {
   const { t } = useTranslation('auth');
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -27,8 +29,8 @@ export function SocialSignInButtons({
     try {
       const { error } = await authClient.signIn.social({
         provider,
-        callbackURL: '/',
-        errorCallbackURL: '/login',
+        callbackURL: organization ? `/${organization}` : '/',
+        errorCallbackURL: organization ? `/login?organization=${organization}` : '/login',
       });
       setSignInFailed(Boolean(error));
     } catch {

@@ -16,6 +16,8 @@ ShipVerdict helps teams decide whether a specific change is ready for production
 - Make business actions available through documented APIs. Return stable IDs, concise typed results and actionable errors so agents can complete tasks without browser navigation.
 - Enforce access on the server for each resource. Test allowed and denied paths, including cross-organization access and revoked permissions. Keep secrets and private evidence out of logs, fixtures and docs.
 - Put web behavior in `apps/web/src/features`, keep route files thin and translate all visible and accessible labels. Verify keyboard use, the next action in empty states, and recovery from errors.
+- Keep TanStack Query reads in each feature’s `queries.ts` and writes with their cache updates in `mutations.ts`. Keep navigation and user feedback in components.
+- Use `@mantine/form` for web forms. Prefer `schemaResolver` with shared contract schemas and translate validation and API errors.
 - Update the [docs index](docs/README.md) when adding pages. Distinguish shipped behavior from plans. Record significant trade-offs in [decision records](docs/decisions/README.md).
 
 ## API module structure

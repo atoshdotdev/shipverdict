@@ -51,14 +51,15 @@ Owner changes require a session created within the last five minutes. A 403 resp
 
 Suspending or removing someone clears that organization as their active selection across sessions. Other organizations and the user's account remain available. Reactivation restores the role without automatically switching the session.
 
-**Planned** — Onboarding, member management and organization screens.
-
 ## First visit and navigation
 
-- An invitation takes precedence over onboarding. Show the organization, intended account and role before acceptance.
-- With no memberships, offer organization creation when allowed or explain how to join by invitation. Never create an unused organization for an invitee.
-- Otherwise reopen the last accessible organization. Keep a visible switcher and clear organization-specific data when switching.
-- Use readable paths such as `/acme/settings/members` and eventually `/acme/projects/mobile-app`. Reserve application routes. Organization slugs are unique per instance and project slugs per organization. Use immutable IDs for relationships.
+**Implemented in the web app** — After sign-in, `/` checks the current memberships.
+
+- With no memberships, enter a name and review the suggested URL slug. Creation requires explicit confirmation. If creation is disabled, ask for an invitation and use **Check for access** after joining.
+- With memberships, home opens the session’s active organization when accessible, or the sole remaining organization. If several are available and none is active, choose one by name and slug.
+- A direct link such as `/acme` opens that organization after sign-in and shows your role. Opening a URL leaves the session selection unchanged. If access is unavailable, check the link, return home or sign out to change accounts.
+
+**Planned** — Add a persistent switcher, settings and membership screens. Invitation links will take precedence over onboarding and show the organization, intended account and role before acceptance. Use readable paths such as `/acme/settings/members` and `/acme/projects/mobile-app`. Project slugs are scoped to their organization. Use immutable IDs for relationships.
 
 ## Membership lifecycle
 

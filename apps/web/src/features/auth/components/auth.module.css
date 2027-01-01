@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-block-size: calc(100svh - 4rem);
   padding: 2rem 1rem;
@@ -10,5 +11,6 @@
 }
 
 .heading {
+  overflow-wrap: anywhere;
   letter-spacing: -0.025em;
 }

@@ -17,7 +17,6 @@ export default {
     errorDescription: 'Try signing in again.',
   },
   account: {
-    title: 'Your account',
     signOut: 'Sign out',
     signOutError: 'Couldn’t sign out. Try again.',
   },

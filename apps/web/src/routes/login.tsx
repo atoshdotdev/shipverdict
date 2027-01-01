@@ -1,3 +1,4 @@
+import { organizationSlug } from '@/features/organizations/navigation';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { AuthPending, AuthRouteError } from '@/features/auth/components/auth-status';
@@ -5,11 +6,19 @@ import { SignInPage } from '@/features/auth/components/sign-in-page';
 import { authProvidersQueryOptions, sessionQueryOptions } from '@/features/auth/queries';
 
 export const Route = createFileRoute('/login')({
-  validateSearch: (search) => ({
-    ...(typeof search.error === 'string' && { error: search.error }),
-  }),
-  beforeLoad: async ({ context: { queryClient } }) => {
+  validateSearch: (search) => {
+    const organization = organizationSlug(search.organization);
+
+    return {
+      ...(organization && { organization }),
+      ...(typeof search.error === 'string' && { error: search.error }),
+    };
+  },
+  beforeLoad: async ({ context: { queryClient }, search }) => {
     const session = await queryClient.query(sessionQueryOptions);
+
+    if (session && search.organization)
+      throw redirect({ to: '/$slug', params: { slug: search.organization }, replace: true });
 
     if (session) throw redirect({ to: '/', replace: true });
   },
@@ -23,7 +32,7 @@ export const Route = createFileRoute('/login')({
 
 function LoginRoute() {
   const { data } = useSuspenseQuery(authProvidersQueryOptions);
-  const { error } = Route.useSearch();
+  const { error, organization } = Route.useSearch();
 
-  return <SignInPage providers={data.providers} oauthError={error} />;
+  return <SignInPage providers={data.providers} oauthError={error} organization={organization} />;
 }

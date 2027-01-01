@@ -1,31 +1,15 @@
-import { Alert, Button, Stack, Text } from '@mantine/core';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Alert, Button, Divider, Group, Stack, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
-import { authClient } from '@/lib/auth-client';
-import { sessionQueryOptions } from '../queries';
-import { AuthPanel } from './auth-panel';
+import { useSignOut } from '../mutations';
 
 export function SignedInAccount({ user }: { user: { name: string; email: string } }) {
   const { t } = useTranslation('auth');
-  const queryClient = useQueryClient();
-  const signOut = useMutation({
-    networkMode: 'always',
-    mutationFn: async () => {
-      const { error } = await authClient.signOut();
-
-      if (error) throw new Error('Unable to sign out');
-    },
-    onSuccess: async () => {
-      const { queryKey } = sessionQueryOptions;
-      // Cancelled session checks should resolve with the signed-out state.
-      queryClient.setQueryData(queryKey, null);
-      await queryClient.cancelQueries({ queryKey, exact: true });
-    },
-  });
+  const signOut = useSignOut();
 
   return (
-    <AuthPanel title={t(($) => $.account.title)}>
-      <Stack gap="lg" align="flex-start">
+    <Stack gap="sm">
+      <Divider />
+      <Group justify="space-between" gap="xs">
         <div style={{ overflowWrap: 'anywhere' }}>
           {user.name && <Text fw={600}>{user.name}</Text>}
           <Text size="sm" c="dimmed">
@@ -37,10 +21,15 @@ export function SignedInAccount({ user }: { user: { name: string; email: string 
             {t(($) => $.account.signOutError)}
           </Alert>
         )}
-        <Button variant="default" loading={signOut.isPending} onClick={() => signOut.mutate()}>
+        <Button
+          size="xs"
+          variant="default"
+          loading={signOut.isPending}
+          onClick={() => signOut.mutate()}
+        >
           {t(($) => $.account.signOut)}
         </Button>
-      </Stack>
-    </AuthPanel>
+      </Group>
+    </Stack>
   );
 }
