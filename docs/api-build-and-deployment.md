@@ -31,3 +31,9 @@ Google sign-in is disabled by default. **Existing deployments must set `GOOGLE_E
 If you mount a secret file into the API container, set `GOOGLE_CLIENT_SECRET_FILE` in the container environment to its path. This file takes precedence over `GOOGLE_CLIENT_SECRET`.
 
 Set `GOOGLE_ENABLED=false` to disable Google without removing credentials. The API skips reading the Google secret file and omits Google from `GET /api/auth/providers`. With Google disabled, there are currently no sign-in options. The browser reads the provider list from the API, so changes require no frontend rebuild.
+
+## Configure invitation lifetime
+
+Set `ORGANIZATION_INVITATION_EXPIRES_IN_SECONDS` in `apps/api/.env` for local development or the root `.env` for Docker Compose. The default is `604800` (seven days). The API accepts whole seconds from `300` (five minutes) through `2592000` (30 days). Invalid values prevent startup.
+
+For a one-day lifetime, set `ORGANIZATION_INVITATION_EXPIRES_IN_SECONDS=86400`. Restart the local API or run `docker compose up -d --wait api`. New and resent invitations use the updated lifetime. Existing links keep their original expiry until revoked or replaced.

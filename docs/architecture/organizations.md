@@ -14,7 +14,25 @@ Set `ALLOW_ORGANIZATION_CREATION=false` to disable creation. It defaults to enab
 
 Each organization includes the caller's role and permissions for rendering controls. The server checks current membership independently of session selection. Nonmembers receive 404. Creation and edits write [audit events](audit-logging.md) in the same transaction.
 
-**Planned** — Onboarding, management screens, invitations and membership changes follow in separate steps.
+## Invitations
+
+**Implemented in the API and typed client.** Use `apiClient.invitations` with a signed-in session. Owners may invite admins or members. Admins can only see and manage invitations for regular members.
+
+| Client method                             | Outcome                                                                                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create(organizationId, { email, role })` | Returns an invitation with its expiry time and a copyable link. A duplicate pending invitation or existing membership returns 409.          |
+| `list(organizationId)`                    | Lists manageable pending invitations with expiry times, including expired entries awaiting resend or revocation.                            |
+| `resend(organizationId, invitationId)`    | Replaces the old link immediately and uses the current [invitation lifetime](../api-build-and-deployment.md#configure-invitation-lifetime). |
+| `revoke(organizationId, invitationId)`    | Closes the invitation.                                                                                                                      |
+| `preview(invitationId)`                   | Shows the organization, invited email, role and expiry before a decision.                                                                   |
+| `accept(invitationId)`                    | Joins the organization once and returns its ID, slug and new membership ID. Use `organizations.activate(id)` to switch the current session. |
+| `decline(invitationId)`                   | Closes the invitation without joining.                                                                                                      |
+
+Recipients can sign in for the first time after issuance. Preview, acceptance and decline require a verified email matching the invitation. A wrong account, expired link or closed invitation returns the same 404 response.
+
+**Planned** — The web acceptance screen and email delivery are separate steps. Until then, API clients can read the invitation ID from the link fragment with `new URL(link).hash.slice(1)` and pass it to the methods above. Keep links and IDs private. The client sends IDs in request bodies to keep them out of request URLs.
+
+Onboarding, member management and organization screens are also planned.
 
 ## First visit and navigation
 
@@ -25,14 +43,14 @@ Each organization includes the caller's role and permissions for rendering contr
 
 ## Membership lifecycle
 
-| Action            | Expected behavior                                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create            | Collect name and slug. Make the creator an owner.                                                                                                 |
-| Invite            | Issue a copyable, single-use link for a specific email and role. Invitations expire after seven days. Ownership requires promotion after joining. |
-| Accept or decline | Require the intended verified email. Accepting creates a membership. Declining closes the invitation.                                             |
-| Revoke or resend  | Invalidate the old link. A resend creates a fresh invitation.                                                                                     |
-| Suspend           | Deny access immediately and retain assignments for reactivation.                                                                                  |
-| Remove or leave   | Revoke access and clear assignments in that organization. Rejoining starts with fresh permissions. Keep historical attribution.                   |
+| Action            | Expected behavior                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Create            | Collect name and slug. Make the creator an owner.                                                                                                            |
+| Invite            | Issue a copyable, single-use link for a specific email and role. Invitations expire after seven days by default. Ownership requires promotion after joining. |
+| Accept or decline | Require the intended verified email. Accepting creates a membership. Declining closes the invitation.                                                        |
+| Revoke or resend  | Invalidate the old link. A resend creates a fresh invitation.                                                                                                |
+| Suspend           | Deny access immediately and retain assignments for reactivation.                                                                                             |
+| Remove or leave   | Revoke access and clear assignments in that organization. Rejoining starts with fresh permissions. Keep historical attribution.                              |
 
 Keep invitations separate from memberships. Preserve at least one active owner through every transition, including concurrent changes. Multiple owners are allowed.
 

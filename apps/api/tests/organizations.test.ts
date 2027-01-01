@@ -1,8 +1,8 @@
-import { makeSignature } from 'better-auth/crypto';
+import { signIn } from './helpers/sign-in.ts';
 import { eq } from 'drizzle-orm';
 import { expect, test } from 'vite-plus/test';
 import { auditEvents } from '../src/modules/audit/schema.ts';
-import { members, users } from '../src/modules/auth/schema.ts';
+import { members } from '../src/modules/auth/schema.ts';
 import { startApp } from './helpers/start-app.ts';
 
 const url = '/api/organizations';
@@ -19,16 +19,6 @@ test('organization routes require a session and reject cross-origin writes', asy
 });
 
 const databaseUrl = process.env.SHIPVERDICT_TEST_DATABASE_URL;
-
-async function signIn(app: Awaited<ReturnType<typeof startApp>>, id: string) {
-  const auth = await app.auth.$context;
-  await app.db
-    .insert(users)
-    .values({ id, name: 'Test', email: id + '@example.test', emailVerified: true });
-  const { token } = await auth.internalAdapter.createSession(id);
-  const signed = token + '.' + (await makeSignature(token, auth.secret));
-  return { cookie: auth.authCookies.sessionToken.name + '=' + encodeURIComponent(signed) };
-}
 
 test.skipIf(!databaseUrl)(
   'creation policy is enforced and visible to authenticated users',

@@ -6,6 +6,7 @@ import * as config from '../../src/config/index.ts';
 
 interface TestOptions {
   databaseUrl?: string;
+  invitationLifetimeSeconds?: string;
   allowOrganizationCreation?: boolean;
   googleEnabled?: boolean;
   routes?: FastifyPluginAsync;
@@ -14,6 +15,7 @@ interface TestOptions {
 
 export async function startApp({
   databaseUrl,
+  invitationLifetimeSeconds,
   allowOrganizationCreation = true,
   googleEnabled = false,
   routes,
@@ -24,6 +26,7 @@ export async function startApp({
     BETTER_AUTH_URL: 'http://localhost',
     BETTER_AUTH_SECRET: crypto.randomUUID(),
     ALLOW_ORGANIZATION_CREATION: String(allowOrganizationCreation),
+    ORGANIZATION_INVITATION_EXPIRES_IN_SECONDS: invitationLifetimeSeconds,
     GOOGLE_ENABLED: String(googleEnabled),
     GOOGLE_CLIENT_ID: 'test',
     GOOGLE_CLIENT_SECRET: 'test',

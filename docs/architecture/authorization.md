@@ -1,6 +1,6 @@
 # Authorization
 
-**Implemented** — Better Auth and the server share organization role definitions. The server's `canInOrganization` check looks up the authenticated user's current membership in the requested organization. Missing and unrecognized roles grant no access. Organization HTTP endpoints remain disabled.
+**Implemented** — Better Auth and the server share organization role definitions. The server's `canInOrganization` check looks up the authenticated user's current membership in the requested organization. Missing and unrecognized roles grant no access. The built-in Better Auth organization endpoints remain disabled. ShipVerdict exposes its own authorized routes.
 
 For member and invitation operations, use this check with the same transaction as the change. It scopes targets to the organization and reserves role changes and management of privileged members for owners. Invitations may grant Member or Admin, never Owner. Only owners may invite admins or revoke their invitations.
 

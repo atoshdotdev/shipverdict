@@ -10,15 +10,19 @@ import * as schema from './schema.ts';
 interface CreateAuthOptions {
   baseURL: string;
   secret: string;
+  invitationLifetimeSeconds: number;
   socialProviders?: BetterAuthOptions['socialProviders'];
 }
 
-export function createAuth(db: Database, options: CreateAuthOptions) {
+export function createAuth(
+  db: Database,
+  { invitationLifetimeSeconds, ...options }: CreateAuthOptions,
+) {
   const organizations = organization({
     ac: organizationAccess,
     roles: organizationRoles,
     disableOrganizationDeletion: true,
-    invitationExpiresIn: 7 * 24 * 60 * 60,
+    invitationExpiresIn: invitationLifetimeSeconds,
     requireEmailVerificationOnInvitation: true,
   });
 
@@ -31,9 +35,12 @@ export function createAuth(db: Database, options: CreateAuthOptions) {
   });
 }
 
+export type Auth = ReturnType<typeof createAuth>;
+export type AuthSession = Auth['$Infer']['Session'];
+
 declare module 'fastify' {
   interface FastifyInstance {
-    auth: ReturnType<typeof createAuth>;
+    auth: Auth;
   }
 }
 
@@ -42,6 +49,7 @@ export const authPlugin = fp(
     const auth = createAuth(app.db, {
       baseURL: app.config.BETTER_AUTH_URL,
       secret: app.config.BETTER_AUTH_SECRET,
+      invitationLifetimeSeconds: app.config.ORGANIZATION_INVITATION_EXPIRES_IN_SECONDS,
       socialProviders: getSocialProviders(app.config),
     });
     await auth.$context;

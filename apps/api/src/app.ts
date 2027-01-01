@@ -13,6 +13,8 @@ import { loggingOptions } from './config/logging.ts';
 import { databasePlugin } from './database/index.ts';
 import { authPlugin } from './modules/auth/auth.ts';
 import { authRoutes } from './modules/auth/routes.ts';
+import { requireSession } from './modules/auth/session.ts';
+import { invitationRoutes } from './modules/invitations/routes.ts';
 import { healthRoutes } from './modules/health/routes.ts';
 import { organizationRoutes } from './modules/organizations/routes.ts';
 
@@ -62,7 +64,11 @@ export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = logging
       api.setSerializerCompiler(serializerCompiler);
       api.register(healthRoutes);
       api.register(authRoutes);
-      api.register(organizationRoutes);
+      api.register(async (authenticated) => {
+        authenticated.register(requireSession);
+        authenticated.register(organizationRoutes);
+        authenticated.register(invitationRoutes);
+      });
     },
     { prefix: '/api' },
   );

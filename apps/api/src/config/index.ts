@@ -8,6 +8,7 @@ export interface ApiConfig {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   ALLOW_ORGANIZATION_CREATION: boolean;
+  ORGANIZATION_INVITATION_EXPIRES_IN_SECONDS: number;
   GOOGLE_ENABLED: boolean;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -31,6 +32,12 @@ export const configSchema = {
     BETTER_AUTH_URL: { type: 'string', pattern: '^https?://[^/?#@\\s]+/?$' },
     BETTER_AUTH_SECRET: { type: 'string', minLength: 32 },
     ALLOW_ORGANIZATION_CREATION: { type: 'boolean', default: true },
+    ORGANIZATION_INVITATION_EXPIRES_IN_SECONDS: {
+      type: 'integer',
+      minimum: 300,
+      maximum: 2592000,
+      default: 604800,
+    },
     GOOGLE_ENABLED: { type: 'boolean', default: false },
     GOOGLE_CLIENT_ID: { type: 'string' },
     GOOGLE_CLIENT_SECRET: { type: 'string' },

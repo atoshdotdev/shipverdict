@@ -44,6 +44,22 @@ export function organizationPermissions(role: OrganizationRole): OrganizationPer
   return (Object.keys(grants) as OrganizationPermission[]).filter((key) => grants[key]);
 }
 
+export function canManageInvitation(
+  actorRole: string,
+  targetRole: string | null,
+  action: 'create' | 'cancel',
+) {
+  if (!isOrganizationRole(actorRole)) return false;
+
+  const { authorize } = organizationRoles[actorRole];
+
+  return (
+    authorize({ invitation: [action] }).success &&
+    (targetRole === 'member' ||
+      (targetRole === 'admin' && authorize({ member: ['managePrivileged'] }).success))
+  );
+}
+
 const memberActions = {
   'member:update': 'update',
   'member:delete': 'delete',
@@ -83,18 +99,14 @@ export async function canInOrganization(
     case 'auditLog:read':
       return organizationPermissions(actor.role).includes(request.action);
     case 'invitation:create':
-      return (
-        authorize({ invitation: ['create'] }).success &&
-        (request.role === 'member' || (request.role === 'admin' && canManagePrivileged))
-      );
+      return canManageInvitation(actor.role, request.role, 'create');
     case 'invitation:cancel': {
-      if (!authorize({ invitation: ['cancel'] }).success) return false;
       const invitation = await db.query.invitations.findFirst({
         where: { organizationId, id: request.invitationId },
         columns: { role: true },
       });
 
-      return !!invitation && canManage(invitation.role);
+      return !!invitation && canManageInvitation(actor.role, invitation.role, 'cancel');
     }
     case 'member:update':
     case 'member:delete':
