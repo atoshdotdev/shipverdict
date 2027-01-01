@@ -1,6 +1,6 @@
 # Audit logging
 
-**Implemented** — PostgreSQL stores organization audit events. The server provides an insert-only writer. Organization creation, settings changes, invitations and membership creation emit events. Resending records revocation of the original invitation and issuance of its replacement. Saving unchanged settings produces no event. The paginated, read-only history for owners and admins is still planned.
+**Implemented** — PostgreSQL stores organization audit events. The server provides an insert-only writer. Organization creation, settings changes, invitations and membership changes emit events. Role changes capture previous and new roles. Suspension, reactivation, removal and voluntary departure each have a distinct action. Resending records revocation of the original invitation and issuance of its replacement. Saving unchanged settings produces no event. The paginated, read-only history for owners and admins is still planned.
 
 ## Recording an event
 

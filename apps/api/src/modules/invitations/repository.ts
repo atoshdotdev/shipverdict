@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Database, Transaction } from '../../database/index.ts';
 import type { AuditEvent } from '../audit/events.ts';
 import { recordAuditEvent } from '../audit/record.ts';
@@ -11,7 +11,13 @@ function operations(tx: Transaction) {
         .select({ role: members.role })
         .from(organizations)
         .innerJoin(members, eq(members.organizationId, organizations.id))
-        .where(and(eq(organizations.id, organizationId), eq(members.userId, userId)))
+        .where(
+          and(
+            eq(organizations.id, organizationId),
+            eq(members.userId, userId),
+            isNull(members.suspendedAt),
+          ),
+        )
         .for(write ? 'no key update' : 'share');
 
       return actor?.role;

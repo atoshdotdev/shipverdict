@@ -5,7 +5,14 @@ import { canInOrganization, type OrganizationAction } from './organization-acces
 function setup(role: string) {
   const db = createDatabase('postgresql://localhost/test');
   onTestFinished(() => db.$client.end());
-  const actor = { id: 'actor', userId: 'user', organizationId: 'org', role, createdAt: new Date() };
+  const actor = {
+    id: 'actor',
+    userId: 'user',
+    organizationId: 'org',
+    role,
+    suspendedAt: null,
+    createdAt: new Date(),
+  };
   const members = vi.spyOn(db.query.members, 'findFirst').mockResolvedValue(actor);
   const invitations = vi.spyOn(db.query.invitations, 'findFirst');
   const can = (request: OrganizationAction) => canInOrganization(db, 'user', 'org', request);
@@ -93,4 +100,10 @@ test('denies member and invitation targets outside the organization', async () =
   expect(invitations).toHaveBeenCalledWith(
     expect.objectContaining({ where: { id: 'foreign', organizationId: 'org' } }),
   );
+});
+
+test('suspended owners lose access even with an existing session', async () => {
+  const { actor, members, can } = setup('owner');
+  members.mockResolvedValue({ ...actor, suspendedAt: new Date() });
+  expect(await can({ action: 'organization:read' })).toBe(false);
 });

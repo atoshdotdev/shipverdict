@@ -16,6 +16,7 @@ import { authRoutes } from './modules/auth/routes.ts';
 import { requireSession } from './modules/auth/session.ts';
 import { invitationRoutes } from './modules/invitations/routes.ts';
 import { healthRoutes } from './modules/health/routes.ts';
+import { memberRoutes } from './modules/members/routes.ts';
 import { organizationRoutes } from './modules/organizations/routes.ts';
 
 export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = loggingOptions) {
@@ -68,6 +69,7 @@ export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = logging
         authenticated.register(requireSession);
         authenticated.register(organizationRoutes);
         authenticated.register(invitationRoutes);
+        authenticated.register(memberRoutes);
       });
     },
     { prefix: '/api' },

@@ -32,7 +32,26 @@ Recipients can sign in for the first time after issuance. Preview, acceptance an
 
 **Planned** — The web acceptance screen and email delivery are separate steps. Until then, API clients can read the invitation ID from the link fragment with `new URL(link).hash.slice(1)` and pass it to the methods above. Keep links and IDs private. The client sends IDs in request bodies to keep them out of request URLs.
 
-Onboarding, member management and organization screens are also planned.
+## Member management
+
+**Implemented in the API and typed client.** Apply the membership suspension migration before deploying the updated API. Existing memberships remain active.
+
+- `GET /api/organizations/:organizationId/members` returns a page of members, their roles and suspension state. Use `apiClient.members.list(organizationId, { cursor, limit })`. The default page size is 50 and the maximum is 100. Pass `nextCursor` to continue until it is null.
+- `POST /api/organizations/:organizationId/members/actions` applies one change through `apiClient.members.change(organizationId, change)`. Use each row's `allowedActions` for controls. The server checks permissions again when applying changes.
+
+| Action              | Other fields       | Effect                                         |
+| ------------------- | ------------------ | ---------------------------------------------- |
+| `member:update`     | `memberId`, `role` | An owner changes another active member's role. |
+| `member:suspend`    | `memberId`         | Block access while retaining the role.         |
+| `member:reactivate` | `memberId`         | Restore a suspended membership.                |
+| `member:delete`     | `memberId`         | Remove another member from this organization.  |
+| `member:leave`      | None               | Remove the caller's own membership.            |
+
+Owner changes require a session created within the last five minutes. A 403 response requesting a new sign-in means the caller needs to authenticate again. The last active owner cannot leave, be demoted, be suspended or be removed. Membership writes serialize per organization so concurrent changes preserve this rule.
+
+Suspending or removing someone clears that organization as their active selection across sessions. Other organizations and the user's account remain available. Reactivation restores the role without automatically switching the session.
+
+**Planned** — Onboarding, member management and organization screens.
 
 ## First visit and navigation
 

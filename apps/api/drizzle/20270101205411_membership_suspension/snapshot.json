@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a8d29985-2e1d-4d76-8764-40a83a9e64a0",
+  "prevIds": ["61e8f950-e319-4784-8992-1e8ef04a78af"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "members", "suspended_at"],
+      "writes": [
+        "s|col|public.members.suspended_at",
+        "n|col|public.members.suspended_at",
+        "e|col|public.members.suspended_at"
+      ],
+      "reads": ["n|tbl|public.members", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "members",
+        "name": "suspended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

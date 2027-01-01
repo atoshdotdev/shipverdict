@@ -14,6 +14,12 @@ test('OpenAPI exposes the public paths and readiness failure response', async ()
   expect(paths?.['/api/organizations/{id}']?.patch?.responses).toHaveProperty('409');
   expect(paths?.['/api/organizations/by-slug/{slug}']?.get?.responses).toHaveProperty('404');
   expect(paths?.['/api/organizations/active']?.put?.responses).toHaveProperty('200');
+  expect(paths?.['/api/organizations/{organizationId}/members']?.get?.responses).toHaveProperty(
+    '200',
+  );
+  expect(
+    paths?.['/api/organizations/{organizationId}/members/actions']?.post?.responses,
+  ).toHaveProperty('409');
   const invitations = paths?.['/api/organizations/{organizationId}/invitations'];
   expect(invitations?.get?.responses).toHaveProperty('200');
   expect(invitations?.post?.responses).toHaveProperty('201');

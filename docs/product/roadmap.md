@@ -13,7 +13,22 @@ See [current capabilities](../README.md). The sequence below describes planned w
 | 5. Instance administration       | Bootstrap an administrator and enforce operator registration and organization creation policies.                                                                   |
 | 6. Teams and projects            | Assign project roles directly or through teams and verify isolation for private projects.                                                                          |
 
-Phase 1 starts with documentation review. Then introduce the organization schema and authorization, audit events, membership operations and UI in reviewable steps. Use existing Google sign-in and copyable invitations until email delivery is available. Keep operations requiring unavailable safeguards disabled.
+### Phase 1 implementation checklist
+
+- [x] Product documentation and architecture decisions
+- [x] Better Auth organization integration and migration
+- [x] Organization permissions and role checks
+- [x] Transactional audit events
+- [x] Organization management API and typed client
+- [x] Invitation lifecycle and acceptance API
+- [x] Membership management API and last-owner protection
+- [ ] Web onboarding and organization routes
+- [ ] Organization switcher and settings
+- [ ] Member management and invitation screens, including link acceptance
+- [ ] Read-only audit history API and screen
+- [ ] End-to-end checks and documentation review
+
+Use Google sign-in and copyable invitations until email delivery is available. Keep operations requiring unavailable safeguards disabled.
 
 ## Release assurance MVP (P0)
 

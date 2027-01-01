@@ -1,4 +1,4 @@
-import { and, eq, gt } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { Database, Transaction } from '../../database/index.ts';
 import type { AuditEvent } from '../audit/events.ts';
 import { recordAuditEvent } from '../audit/record.ts';
@@ -17,7 +17,11 @@ function memberships(db: Pick<Database, 'select'>, userId: string) {
     .from(organizations)
     .innerJoin(
       members,
-      and(eq(members.organizationId, organizations.id), eq(members.userId, userId)),
+      and(
+        eq(members.organizationId, organizations.id),
+        eq(members.userId, userId),
+        isNull(members.suspendedAt),
+      ),
     );
 }
 

@@ -67,6 +67,21 @@ const memberActions = {
   'member:reactivate': 'reactivate',
 } as const;
 
+export function canManageMember(
+  actorRole: string,
+  targetRole: string,
+  action: keyof typeof memberActions,
+) {
+  if (!isOrganizationRole(actorRole) || !isOrganizationRole(targetRole)) return false;
+
+  const { authorize } = organizationRoles[actorRole];
+
+  return (
+    authorize({ member: [memberActions[action]] }).success &&
+    (targetRole === 'member' || authorize({ member: ['managePrivileged'] }).success)
+  );
+}
+
 export type OrganizationAction =
   | { action: 'organization:read' | 'organization:update' | 'member:read' | 'auditLog:read' }
   | { action: 'invitation:create'; role: Exclude<OrganizationRole, 'owner'> }
@@ -82,15 +97,10 @@ export async function canInOrganization(
 ): Promise<boolean> {
   const actor = await db.query.members.findFirst({
     where: { organizationId, userId },
-    columns: { role: true },
+    columns: { role: true, suspendedAt: true },
   });
 
-  if (!actor || !isOrganizationRole(actor.role)) return false;
-
-  const { authorize } = organizationRoles[actor.role];
-  const canManagePrivileged = authorize({ member: ['managePrivileged'] }).success;
-  const canManage = (role: string | null) =>
-    role === 'member' || ((role === 'admin' || role === 'owner') && canManagePrivileged);
+  if (!actor || actor.suspendedAt || !isOrganizationRole(actor.role)) return false;
 
   switch (request.action) {
     case 'organization:read':
@@ -112,17 +122,17 @@ export async function canInOrganization(
     case 'member:delete':
     case 'member:suspend':
     case 'member:reactivate': {
-      const action = memberActions[request.action];
-
-      if (!authorize({ member: [action] }).success) return false;
-
-      if (request.action === 'member:update' && !canManage(request.role)) return false;
       const target = await db.query.members.findFirst({
         where: { organizationId, id: request.memberId },
         columns: { role: true },
       });
 
-      return !!target && canManage(target.role);
+      return (
+        !!target &&
+        canManageMember(actor.role, target.role, request.action) &&
+        (request.action !== 'member:update' ||
+          canManageMember(actor.role, request.role, request.action))
+      );
     }
     default:
       return false;
