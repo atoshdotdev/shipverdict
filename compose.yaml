@@ -34,6 +34,7 @@ services:
       DATABASE_URL_FILE: /run/secrets/database_url
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL in .env}
       BETTER_AUTH_SECRET_FILE: /run/secrets/better_auth_secret
+      ALLOW_ORGANIZATION_CREATION: '${ALLOW_ORGANIZATION_CREATION:-true}'
       GOOGLE_ENABLED: '${GOOGLE_ENABLED:-false}'
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}

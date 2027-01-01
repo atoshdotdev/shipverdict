@@ -5,16 +5,25 @@ import { loggingOptions } from '../../src/config/logging.ts';
 import * as config from '../../src/config/index.ts';
 
 interface TestOptions {
+  databaseUrl?: string;
+  allowOrganizationCreation?: boolean;
   googleEnabled?: boolean;
   routes?: FastifyPluginAsync;
   logs?: string[];
 }
 
-export async function startApp({ googleEnabled = false, routes, logs }: TestOptions = {}) {
+export async function startApp({
+  databaseUrl,
+  allowOrganizationCreation = true,
+  googleEnabled = false,
+  routes,
+  logs,
+}: TestOptions = {}) {
   const env = {
-    DATABASE_URL: 'postgresql://localhost/test',
+    DATABASE_URL: databaseUrl ?? 'postgresql://localhost/test',
     BETTER_AUTH_URL: 'http://localhost',
     BETTER_AUTH_SECRET: crypto.randomUUID(),
+    ALLOW_ORGANIZATION_CREATION: String(allowOrganizationCreation),
     GOOGLE_ENABLED: String(googleEnabled),
     GOOGLE_CLIENT_ID: 'test',
     GOOGLE_CLIENT_SECRET: 'test',

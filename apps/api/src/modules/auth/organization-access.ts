@@ -1,3 +1,4 @@
+import type { OrganizationPermission } from '@shipverdict/contracts';
 import { createAccessControl } from 'better-auth/plugins/access';
 import type { Database } from '../../database/index.ts';
 
@@ -27,8 +28,20 @@ export const organizationRoles = {
 
 type OrganizationRole = keyof typeof organizationRoles;
 
-function isOrganizationRole(role: string): role is OrganizationRole {
+export function isOrganizationRole(role: string): role is OrganizationRole {
   return Object.hasOwn(organizationRoles, role);
+}
+
+export function organizationPermissions(role: OrganizationRole): OrganizationPermission[] {
+  const { authorize } = organizationRoles[role];
+  const grants = {
+    'organization:read': authorize({ organization: ['read'] }).success,
+    'organization:update': authorize({ organization: ['update'] }).success,
+    'member:read': authorize({ member: ['read'] }).success,
+    'auditLog:read': authorize({ auditLog: ['read'] }).success,
+    'invitation:create': authorize({ invitation: ['create'] }).success,
+  } satisfies Record<OrganizationPermission, boolean>;
+  return (Object.keys(grants) as OrganizationPermission[]).filter((key) => grants[key]);
 }
 
 const memberActions = {
@@ -65,13 +78,10 @@ export async function canInOrganization(
 
   switch (request.action) {
     case 'organization:read':
-      return authorize({ organization: ['read'] }).success;
     case 'organization:update':
-      return authorize({ organization: ['update'] }).success;
     case 'member:read':
-      return authorize({ member: ['read'] }).success;
     case 'auditLog:read':
-      return authorize({ auditLog: ['read'] }).success;
+      return organizationPermissions(actor.role).includes(request.action);
     case 'invitation:create':
       return (
         authorize({ invitation: ['create'] }).success &&

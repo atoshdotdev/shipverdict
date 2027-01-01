@@ -1,8 +1,20 @@
 # Organizations and memberships
 
-**Implemented** — The API registers Better Auth's organization plugin. Apply the [database migration](../../README.md#first-run) before running the updated API. Existing sessions start without an active organization. The plugin's HTTP endpoints stay disabled until ShipVerdict enforces permissions and records audit events.
+**Implemented** — Signed-in users can create, list, open, switch and rename organizations through the ShipVerdict API. Apply the [database migrations](../../README.md#first-run) first. The built-in Better Auth organization HTTP routes stay closed.
 
-**Planned for phase 1** — The workflows below use one identity per user within an instance (one deployment). Each organization has its own memberships. Every future project belongs to exactly one organization, including a solo developer's project.
+| Endpoint                               | Client method                          | Behavior                                                                                |
+| -------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET /api/organizations`               | `organizations.list()`                 | Returns memberships, active selection and whether creation is allowed.                  |
+| `GET /api/organizations/by-slug/:slug` | `organizations.getBySlug(slug)`        | Resolves a readable URL without changing the session.                                   |
+| `POST /api/organizations`              | `organizations.create({ name, slug })` | Creates the organization, assigns the caller ownership and selects it for this session. |
+| `PUT /api/organizations/active`        | `organizations.activate(id)`           | Switches only the current session after checking membership.                            |
+| `PATCH /api/organizations/:id`         | `organizations.update(id, changes)`    | Owners and admins can change the name or slug. The ID stays stable.                     |
+
+Set `ALLOW_ORGANIZATION_CREATION=false` to disable creation. It defaults to enabled. Names are trimmed and limited to 100 characters. Slugs accept up to 63 lowercase letters, digits and single separating hyphens. Application routes are reserved. A slug conflict returns 409.
+
+Each organization includes the caller's role and permissions for rendering controls. The server checks current membership independently of session selection. Nonmembers receive 404. Creation and edits write [audit events](audit-logging.md) in the same transaction.
+
+**Planned** — Onboarding, management screens, invitations and membership changes follow in separate steps.
 
 ## First visit and navigation
 

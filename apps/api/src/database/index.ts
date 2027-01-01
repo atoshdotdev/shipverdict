@@ -15,6 +15,7 @@ export function createDatabase(url: string) {
 }
 
 export type Database = ReturnType<typeof createDatabase>;
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 declare module 'fastify' {
   interface FastifyInstance {

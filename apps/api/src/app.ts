@@ -11,8 +11,10 @@ import Fastify, { type FastifyServerOptions } from 'fastify';
 import { configData, configSchema } from './config/index.ts';
 import { loggingOptions } from './config/logging.ts';
 import { databasePlugin } from './database/index.ts';
+import { authPlugin } from './modules/auth/auth.ts';
 import { authRoutes } from './modules/auth/routes.ts';
 import { healthRoutes } from './modules/health/routes.ts';
+import { organizationRoutes } from './modules/organizations/routes.ts';
 
 export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = loggingOptions) {
   const app = Fastify(options);
@@ -42,6 +44,7 @@ export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = logging
   });
 
   app.register(databasePlugin);
+  app.register(authPlugin);
 
   app.register(fastifySwagger, {
     openapi: {
@@ -59,6 +62,7 @@ export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = logging
       api.setSerializerCompiler(serializerCompiler);
       api.register(healthRoutes);
       api.register(authRoutes);
+      api.register(organizationRoutes);
     },
     { prefix: '/api' },
   );

@@ -44,6 +44,8 @@ For separate logs, run `vpr db` once, then `vpr api` and `vpr web` in separate t
 
 API features live in `apps/api/src/modules`, and shared Zod schemas live in `packages/contracts`.
 
+For features with business rules and persistence, follow the [organizations module](apps/api/src/modules/organizations). Use `routes.ts` for HTTP and session handling, `service.ts` for authorization and business decisions, and `repository.ts` for database operations. Pass the database to the repository and the repository to the service. Group related writes and audit events in one transaction. Test service decisions with a fake repository and verify persistence against PostgreSQL.
+
 Organize frontend code by feature under `apps/web/src/features`. Keep route entry points in `apps/web/src/routes` and shared clients and utilities in `apps/web/src/lib`.
 
 ## API client
@@ -67,6 +69,8 @@ Keep domain tests next to the implementation as `*.test.ts` or `*.test.tsx`. Kee
 Run `vp check` to lint and type-check tests, `vp test` to run them, or `vp run ready` to also build the workspace.
 
 The root TypeScript configuration checks API and shared package tests using NodeNext resolution. The web app checks frontend tests using bundler resolution, including during the web build. Frontend tests can use extensionless imports and the `@/` alias even when you run `vp test` from the repository root. Vite leaves test files out of the production bundle unless application code imports them.
+
+To include the organization integration tests, set `SHIPVERDICT_TEST_DATABASE_URL` to a disposable PostgreSQL database with migrations applied and run `vp test apps/api/tests/organizations.test.ts`. The tests create users, sessions, organizations and audit records that remain in that database. Without this variable the PostgreSQL tests are skipped.
 
 ## Run the full stack with Docker
 

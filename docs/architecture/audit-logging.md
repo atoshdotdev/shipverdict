@@ -1,6 +1,6 @@
 # Audit logging
 
-**Implemented** — PostgreSQL stores organization audit events. The server provides an insert-only writer. Business operations will start emitting events as each workflow is implemented. The paginated, read-only history for owners and admins is still planned.
+**Implemented** — PostgreSQL stores organization audit events. The server provides an insert-only writer. Organization creation, initial owner assignment and settings changes emit events. Saving unchanged settings produces no event. The paginated, read-only history for owners and admins is still planned.
 
 ## Recording an event
 

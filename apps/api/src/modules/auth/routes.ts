@@ -1,23 +1,12 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { listAuthProviders } from '@shipverdict/contracts';
 import { fromNodeHeaders } from 'better-auth/node';
-import { createAuth } from './auth.ts';
-import { getSocialProviders } from './providers.ts';
 
 export const authRoutes: FastifyPluginAsyncZod = async (app) => {
-  const { BETTER_AUTH_URL, BETTER_AUTH_SECRET } = app.config;
-  const socialProviders = getSocialProviders(app.config);
+  const { auth } = app;
   const enabledProviders = listAuthProviders.response[200].parse({
-    providers: Object.keys(socialProviders),
+    providers: Object.keys(auth.options.socialProviders ?? {}),
   });
-
-  const auth = createAuth(app.db, {
-    baseURL: BETTER_AUTH_URL,
-    secret: BETTER_AUTH_SECRET,
-    socialProviders,
-  });
-
-  await auth.$context;
 
   app.route({
     method: listAuthProviders.method,
@@ -39,7 +28,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     method: ['GET', 'POST'],
     url: '/auth/*',
     async handler(request, reply) {
-      const url = new URL(request.url, BETTER_AUTH_URL);
+      const url = new URL(request.url, app.config.BETTER_AUTH_URL);
       const response = await auth.handler(
         new Request(url, {
           method: request.method,

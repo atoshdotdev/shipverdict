@@ -18,6 +18,15 @@ ShipVerdict helps teams decide whether a specific change is ready for production
 - Put web behavior in `apps/web/src/features`, keep route files thin and translate all visible and accessible labels. Verify keyboard use, the next action in empty states, and recovery from errors.
 - Update the [docs index](docs/README.md) when adding pages. Distinguish shipped behavior from plans. Record significant trade-offs in [decision records](docs/decisions/README.md).
 
+## API module structure
+
+For new and updated API features with business rules and persistence, follow the [organizations module](apps/api/src/modules/organizations). Verify these boundaries before handing off a change.
+
+- `routes.ts` wires dependencies, validates HTTP requests, resolves the session and maps service results to responses. Handlers call the service. Keep queries and business decisions out of handlers.
+- `service.ts` owns authorization, business rules and transaction boundaries. Inject the repository. Keep the service independent of Fastify and Drizzle. Write audit events in the same transaction as the changes they describe.
+- `repository.ts` receives the database instance and owns queries, locks and database error translation. Expose transaction-scoped operations to the service.
+- Test service decisions with a fake repository and verify database behavior against PostgreSQL. Use Fastify plugins for shared infrastructure such as `app.db` and `app.auth`.
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web

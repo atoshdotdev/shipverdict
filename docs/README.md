@@ -1,6 +1,6 @@
 # ShipVerdict documentation
 
-**Available today** — The web app supports optional Google sign-in and shows the signed-in account. The API provides authentication, health checks and OpenAPI documentation. Organization management and the release workflow are planned.
+**Available today** — The web app supports optional Google sign-in and shows the signed-in account. The API provides authentication, health checks and OpenAPI documentation. Signed-in users can [manage organizations through the API](architecture/organizations.md). The organization screens and release workflow are planned.
 
 | I want to…                                       | Start here                                              |
 | ------------------------------------------------ | ------------------------------------------------------- |
