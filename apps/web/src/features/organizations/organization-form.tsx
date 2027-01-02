@@ -1,20 +1,27 @@
 import { Alert, Button, Stack, TextInput } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
-import { createOrganization, type CreateOrganization } from '@shipverdict/contracts';
+import {
+  createOrganization,
+  type CreateOrganization,
+  type Organization,
+} from '@shipverdict/contracts';
 import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isSlugConflict, useCreateOrganization } from './mutations';
+import { isSlugConflict, useSaveOrganization } from './mutations';
 import { suggestSlug } from './navigation';
+import { organizationChanges } from './settings';
 
 const resolveOrganization = schemaResolver(createOrganization.body, { sync: true });
 
-export function CreateOrganizationForm() {
+export function OrganizationForm({ organization: initial }: { organization?: Organization }) {
+  const [organization] = useState(initial);
   const { t } = useTranslation('organizations');
   const navigate = useNavigate();
-  const create = useCreateOrganization();
+  const save = useSaveOrganization(organization);
   const form = useForm<CreateOrganization>({
     mode: 'controlled',
-    initialValues: { name: '', slug: '' },
+    initialValues: { name: organization?.name ?? '', slug: organization?.slug ?? '' },
     validate: (values) => {
       const errors = resolveOrganization(values);
 
@@ -30,10 +37,13 @@ export function CreateOrganizationForm() {
   const slugProps = form.getInputProps('slug', { withFocus: false });
   const preview = `${window.location.origin}/${form.values.slug}`;
 
-  const submit = form.onSubmit((values) => {
-    if (create.isPending) return;
+  const unchanged =
+    organization && Object.keys(organizationChanges(organization, form.values)).length === 0;
 
-    create.mutate(values, {
+  const submit = form.onSubmit((values) => {
+    if (save.isPending || unchanged) return;
+
+    save.mutate(values, {
       onSuccess: ({ slug }) => {
         void navigate({ to: '/$slug', params: { slug }, replace: true });
       },
@@ -57,12 +67,12 @@ export function CreateOrganizationForm() {
           placeholder={t(($) => $.create.example)}
           autoComplete="organization"
           maxLength={100}
-          disabled={create.isPending}
+          disabled={save.isPending}
           {...nameProps}
           onChange={(event) => {
             const name = event.currentTarget.value;
 
-            if (form.isTouched('slug')) nameProps.onChange(event);
+            if (organization || form.isTouched('slug')) nameProps.onChange(event);
             else form.setValues({ name, slug: suggestSlug(name) });
           }}
         />
@@ -74,18 +84,24 @@ export function CreateOrganizationForm() {
           spellCheck={false}
           description={form.values.slug ? preview : t(($) => $.create.hint)}
           styles={{ description: { overflowWrap: 'anywhere' } }}
-          disabled={create.isPending}
+          disabled={save.isPending}
           {...slugProps}
         />
 
-        {create.isError && !isSlugConflict(create.error) && (
-          <Alert role="alert" color="red">
-            {t(($) => $.create.failed)}
+        {organization && organization.slug !== form.values.slug && (
+          <Alert color="yellow" role="status">
+            {t(($) => $.settings.linkWarning)}
           </Alert>
         )}
 
-        <Button type="submit" loading={create.isPending}>
-          {t(($) => $.create.submit)}
+        {save.isError && !isSlugConflict(save.error) && (
+          <Alert role="alert" color="red">
+            {organization ? t(($) => $.settings.failed) : t(($) => $.create.failed)}
+          </Alert>
+        )}
+
+        <Button type="submit" disabled={unchanged} loading={save.isPending}>
+          {organization ? t(($) => $.settings.save) : t(($) => $.create.submit)}
         </Button>
       </Stack>
     </form>

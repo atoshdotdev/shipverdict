@@ -4,6 +4,14 @@ export function organizationSlug(value: unknown) {
   return getOrganization.params.safeParse({ slug: value }).data?.slug;
 }
 
+export function organizationDestination(value: unknown) {
+  if (typeof value !== 'string') return undefined;
+
+  const slug = value.endsWith('/settings') ? value.slice(0, -'/settings'.length) : value;
+
+  return organizationSlug(slug) ? value : undefined;
+}
+
 export function homeOrganization(
   organizations: readonly Pick<Organization, 'id' | 'slug'>[],
   activeOrganizationId: string | null,

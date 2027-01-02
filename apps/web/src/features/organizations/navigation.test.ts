@@ -1,5 +1,10 @@
 import { expect, test } from 'vite-plus/test';
-import { homeOrganization, organizationSlug, suggestSlug } from './navigation';
+import {
+  organizationDestination,
+  homeOrganization,
+  organizationSlug,
+  suggestSlug,
+} from './navigation';
 
 const first = { id: 'one', slug: 'first' };
 const second = { id: 'two', slug: 'second' };
@@ -26,5 +31,20 @@ test('only accepts a single valid organization slug as a sign-in destination', (
   expect(organizationSlug('acme-42')).toBe('acme-42');
   for (const value of [null, 'login', 'invitations', '//example.test', 'a/b', 'a?b', ['a']]) {
     expect(organizationSlug(value)).toBeUndefined();
+  }
+});
+
+test('preserves only organization and settings destinations through sign-in', () => {
+  expect(organizationDestination('acme')).toBe('acme');
+  expect(organizationDestination('acme/settings')).toBe('acme/settings');
+  for (const value of [
+    'login/settings',
+    'acme/other',
+    '//example.test/settings',
+    'acme/../settings',
+    'acme/settings?next=other',
+    'acme/settings/settings',
+  ]) {
+    expect(organizationDestination(value)).toBeUndefined();
   }
 });

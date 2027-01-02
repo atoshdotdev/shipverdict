@@ -1,6 +1,6 @@
 # ShipVerdict documentation
 
-**Available today** — Sign in with Google when enabled, create an organization and open it by URL. The [organization API](architecture/organizations.md) also supports settings, invitations and membership management. The corresponding management screens and release workflow are planned.
+**Available today** — Sign in with Google when enabled, create or switch [organizations](architecture/organizations.md) and edit settings with the right permissions. Invitations and member management are available through the API. Their screens and the release workflow are planned.
 
 | I want to…                                       | Start here                                              |
 | ------------------------------------------------ | ------------------------------------------------------- |

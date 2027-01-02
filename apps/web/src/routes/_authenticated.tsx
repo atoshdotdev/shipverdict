@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { organizationSlug } from '@/features/organizations/navigation';
+import { organizationDestination } from '@/features/organizations/navigation';
 import { AuthPending, AuthRouteError } from '@/features/auth/components/auth-status';
 import { sessionQueryOptions } from '@/features/auth/queries';
 
@@ -8,7 +8,8 @@ export const Route = createFileRoute('/_authenticated')({
     const session = await queryClient.query(sessionQueryOptions);
 
     if (!session) {
-      const organization = organizationSlug(location.pathname.slice(1));
+      const organization = organizationDestination(location.pathname.slice(1));
+
       throw redirect({ to: '/login', search: { organization }, replace: true });
     }
   },

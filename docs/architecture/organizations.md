@@ -59,7 +59,13 @@ Suspending or removing someone clears that organization as their active selectio
 - With memberships, home opens the session’s active organization when accessible, or the sole remaining organization. If several are available and none is active, choose one by name and slug.
 - A direct link such as `/acme` opens that organization after sign-in and shows your role. Opening a URL leaves the session selection unchanged. If access is unavailable, check the link, return home or sign out to change accounts.
 
-**Planned** — Add a persistent switcher, settings and membership screens. Invitation links will take precedence over onboarding and show the organization, intended account and role before acceptance. Use readable paths such as `/acme/settings/members` and `/acme/projects/mobile-app`. Project slugs are scoped to their organization. Use immutable IDs for relationships.
+## Switching and settings
+
+- Choose **Switch organization** on the overview or settings page. Select an organization to open it and remember it for this session. The same selection applies when choosing from home. Longer lists support search by name or slug. **Create organization** appears when the instance allows it.
+- Owners and admins can open **Organization settings** at `/acme/settings`. Changing the name leaves the URL intact. Changing the slug breaks old links, so share the new URL after saving. Both changes preserve the organization ID.
+- The web app uses `organization:update` to show editing controls. If access changes while editing, the API checks the current membership and the app refreshes access after a denial.
+
+**Planned** — Add membership screens. Invitation links will take precedence over onboarding and show the organization, intended account and role before acceptance. Use readable paths such as `/acme/settings/members` and `/acme/projects/mobile-app`. Project slugs are scoped to their organization. Use immutable IDs for relationships.
 
 ## Membership lifecycle
 

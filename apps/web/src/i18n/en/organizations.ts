@@ -20,6 +20,22 @@ export default {
       'Ask an organization owner or admin for an invitation link. Open it with the account shown below.',
     retry: 'Check for access',
   },
+  switcher: {
+    open: 'Switch organization',
+    close: 'Close organization switcher',
+    search: 'Find by name or slug',
+    empty: 'No matching organizations.',
+    failed: 'Couldn’t switch. Check your access and try again.',
+    back: 'Back to organizations',
+  },
+  settings: {
+    title: 'Organization settings',
+    save: 'Save changes',
+    back: 'Back to organization',
+    denied: 'Only owners and admins can edit organization settings.',
+    linkWarning: 'Changing the URL will break existing links. Share the new URL with your team.',
+    failed: 'Couldn’t save changes. Check your access and try again.',
+  },
   choose: 'Choose an organization',
   unavailable: {
     title: 'Organization unavailable',

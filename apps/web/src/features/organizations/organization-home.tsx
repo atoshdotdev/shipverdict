@@ -1,11 +1,11 @@
-import { Button, NavLink, Stack } from '@mantine/core';
-import { ArrowRightIcon } from '@phosphor-icons/react';
+import { Button } from '@mantine/core';
 import { AuthPending } from '@/features/auth/components/auth-status';
-import { Link, Navigate } from '@tanstack/react-router';
+import { Navigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthPanel } from '@/features/auth/components/auth-panel';
 import { SignedInAccount } from '@/features/auth/components/signed-in-account';
-import { CreateOrganizationForm } from './create-organization-form';
+import { OrganizationForm } from './organization-form';
+import { OrganizationChoices } from './organization-switcher';
 import { homeOrganization } from './navigation';
 import { useOrganizations } from './queries';
 
@@ -22,18 +22,7 @@ export function OrganizationHome({ user }: { user: { id: string; name: string; e
   if (data.organizations.length > 0) {
     return (
       <AuthPanel title={t(($) => $.choose)}>
-        <Stack gap="xs">
-          {data.organizations.map(({ id, slug, name }) => (
-            <NavLink
-              key={id}
-              renderRoot={(props) => <Link {...props} to="/$slug" params={{ slug }} />}
-              label={name}
-              description={slug}
-              style={{ overflowWrap: 'anywhere' }}
-              rightSection={<ArrowRightIcon aria-hidden />}
-            />
-          ))}
-        </Stack>
+        <OrganizationChoices data={data} />
         <SignedInAccount user={user} />
       </AuthPanel>
     );
@@ -52,7 +41,7 @@ export function OrganizationHome({ user }: { user: { id: string; name: string; e
 
   return (
     <AuthPanel title={t(($) => $.create.title)} description={t(($) => $.create.description)}>
-      <CreateOrganizationForm />
+      <OrganizationForm />
       <SignedInAccount user={user} />
     </AuthPanel>
   );
