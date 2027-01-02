@@ -10,13 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSlugRouteImport } from './routes/_authenticated/$slug'
 import { Route as AuthenticatedSlugSettingsRouteImport } from './routes/_authenticated/$slug_.settings'
+import { Route as AuthenticatedSlugSettingsMembersRouteImport } from './routes/_authenticated/$slug_.settings_.members'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvitationsRoute = InvitationsRouteImport.update({
+  id: '/invitations',
+  path: '/invitations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -40,43 +47,70 @@ const AuthenticatedSlugSettingsRoute =
     path: '/$slug/settings',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSlugSettingsMembersRoute =
+  AuthenticatedSlugSettingsMembersRouteImport.update({
+    id: '/$slug_/settings_/members',
+    path: '/$slug/settings/members',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/invitations': typeof InvitationsRoute
   '/login': typeof LoginRoute
   '/$slug': typeof AuthenticatedSlugRoute
   '/$slug/settings': typeof AuthenticatedSlugSettingsRoute
+  '/$slug/settings/members': typeof AuthenticatedSlugSettingsMembersRoute
 }
 export interface FileRoutesByTo {
+  '/invitations': typeof InvitationsRoute
   '/login': typeof LoginRoute
   '/$slug': typeof AuthenticatedSlugRoute
   '/': typeof AuthenticatedIndexRoute
   '/$slug/settings': typeof AuthenticatedSlugSettingsRoute
+  '/$slug/settings/members': typeof AuthenticatedSlugSettingsMembersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/invitations': typeof InvitationsRoute
   '/login': typeof LoginRoute
   '/_authenticated/$slug': typeof AuthenticatedSlugRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/$slug_/settings': typeof AuthenticatedSlugSettingsRoute
+  '/_authenticated/$slug_/settings_/members': typeof AuthenticatedSlugSettingsMembersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/$slug' | '/$slug/settings'
+  fullPaths:
+    | '/'
+    | '/invitations'
+    | '/login'
+    | '/$slug'
+    | '/$slug/settings'
+    | '/$slug/settings/members'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/$slug' | '/' | '/$slug/settings'
+  to:
+    | '/invitations'
+    | '/login'
+    | '/$slug'
+    | '/'
+    | '/$slug/settings'
+    | '/$slug/settings/members'
   id:
     | '__root__'
     | '/_authenticated'
+    | '/invitations'
     | '/login'
     | '/_authenticated/$slug'
     | '/_authenticated/'
     | '/_authenticated/$slug_/settings'
+    | '/_authenticated/$slug_/settings_/members'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  InvitationsRoute: typeof InvitationsRoute
   LoginRoute: typeof LoginRoute
 }
 
@@ -87,6 +121,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invitations': {
+      id: '/invitations'
+      path: '/invitations'
+      fullPath: '/invitations'
+      preLoaderRoute: typeof InvitationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -117,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSlugSettingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/$slug_/settings_/members': {
+      id: '/_authenticated/$slug_/settings_/members'
+      path: '/$slug/settings/members'
+      fullPath: '/$slug/settings/members'
+      preLoaderRoute: typeof AuthenticatedSlugSettingsMembersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -124,12 +172,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSlugRoute: typeof AuthenticatedSlugRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedSlugSettingsRoute: typeof AuthenticatedSlugSettingsRoute
+  AuthenticatedSlugSettingsMembersRoute: typeof AuthenticatedSlugSettingsMembersRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSlugRoute: AuthenticatedSlugRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedSlugSettingsRoute: AuthenticatedSlugSettingsRoute,
+  AuthenticatedSlugSettingsMembersRoute: AuthenticatedSlugSettingsMembersRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -138,6 +188,7 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  InvitationsRoute: InvitationsRoute,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

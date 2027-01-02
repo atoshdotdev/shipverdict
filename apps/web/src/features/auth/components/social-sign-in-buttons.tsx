@@ -13,10 +13,12 @@ export function SocialSignInButtons({
   providers,
   oauthError,
   organization,
+  invitationId,
 }: {
   providers: readonly AuthProvider[];
   oauthError?: string;
   organization?: string;
+  invitationId?: string;
 }) {
   const { t } = useTranslation('auth');
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -27,10 +29,20 @@ export function SocialSignInButtons({
     setIsSigningIn(true);
     setSignInFailed(false);
     try {
+      if (invitationId) sessionStorage.setItem('pendingInvitation', invitationId);
+
       const { error } = await authClient.signIn.social({
         provider,
-        callbackURL: organization ? `/${organization}` : '/',
-        errorCallbackURL: organization ? `/login?organization=${organization}` : '/login',
+        callbackURL: invitationId
+          ? '/invitations?resume=true'
+          : organization
+            ? `/${organization}`
+            : '/',
+        errorCallbackURL: invitationId
+          ? '/invitations?resume=true'
+          : organization
+            ? `/login?organization=${organization}`
+            : '/login',
       });
       setSignInFailed(Boolean(error));
     } catch {

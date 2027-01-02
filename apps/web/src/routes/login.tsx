@@ -18,10 +18,10 @@ export const Route = createFileRoute('/login')({
     const session = await queryClient.query(sessionQueryOptions);
 
     if (session && search.organization) {
-      const [slug, settings] = search.organization.split('/');
+      const [slug, settings, members] = search.organization.split('/');
 
       throw redirect({
-        to: settings ? '/$slug/settings' : '/$slug',
+        to: members ? '/$slug/settings/members' : settings ? '/$slug/settings' : '/$slug',
         params: { slug },
         replace: true,
       });

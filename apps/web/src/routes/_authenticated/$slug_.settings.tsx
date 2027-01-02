@@ -8,5 +8,5 @@ export const Route = createFileRoute('/_authenticated/$slug_/settings')({
 function SettingsRoute() {
   const { slug } = Route.useParams();
 
-  return <OrganizationPage slug={slug} settings />;
+  return <OrganizationPage slug={slug} view="settings" />;
 }

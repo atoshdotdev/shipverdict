@@ -7,24 +7,33 @@ import { AuthPending } from '@/features/auth/components/auth-status';
 import { AuthPanel } from '@/features/auth/components/auth-panel';
 import { SignedInAccount } from '@/features/auth/components/signed-in-account';
 import { sessionQueryOptions } from '@/features/auth/queries';
+import { MembersPage } from '@/features/members/members-page';
 import { OrganizationForm } from './organization-form';
 import { OrganizationSwitcher } from './organization-switcher';
 import { useOrganization } from './queries';
 
-export function OrganizationPage({ slug, settings = false }: { slug: string; settings?: boolean }) {
+type OrganizationView = 'overview' | 'settings' | 'members';
+
+export function OrganizationPage({
+  slug,
+  view = 'overview',
+}: {
+  slug: string;
+  view?: OrganizationView;
+}) {
   const { data: session } = useSuspenseQuery(sessionQueryOptions);
   if (!session) return <Navigate to="/login" replace />;
-  return <OrganizationContent user={session.user} slug={slug} settings={settings} />;
+  return <OrganizationContent user={session.user} slug={slug} view={view} />;
 }
 
 function OrganizationContent({
   user,
   slug,
-  settings,
+  view,
 }: {
   user: { id: string; name: string; email: string };
   slug: string;
-  settings: boolean;
+  view: OrganizationView;
 }) {
   const { t } = useTranslation('organizations');
   const { data } = useOrganization(user.id, slug);
@@ -45,6 +54,13 @@ function OrganizationContent({
     );
   }
 
+  const canReadMembers = data.permissions.includes('member:read');
+
+  if (view === 'members' && canReadMembers) {
+    return <MembersPage key={data.id} organization={data} user={user} />;
+  }
+
+  const settings = view === 'settings';
   const canEdit = data.permissions.includes('organization:update');
 
   return (
@@ -83,6 +99,14 @@ function OrganizationContent({
             {t(($) => $.settings.title)}
           </Button>
         )
+      )}
+      {canReadMembers && (
+        <Button
+          variant="default"
+          renderRoot={(props) => <Link {...props} to="/$slug/settings/members" params={{ slug }} />}
+        >
+          {t(($) => $.members)}
+        </Button>
       )}
       <SignedInAccount user={user} />
     </AuthPanel>

@@ -7,7 +7,9 @@ export function organizationSlug(value: unknown) {
 export function organizationDestination(value: unknown) {
   if (typeof value !== 'string') return undefined;
 
-  const slug = value.endsWith('/settings') ? value.slice(0, -'/settings'.length) : value;
+  const [slug, ...rest] = value.split('/');
+
+  if (rest.length && !['settings', 'settings/members'].includes(rest.join('/'))) return undefined;
 
   return organizationSlug(slug) ? value : undefined;
 }

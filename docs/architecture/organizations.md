@@ -16,7 +16,11 @@ Each organization includes the caller's role and permissions for rendering contr
 
 ## Invitations
 
-**Implemented in the API and typed client.** Use `apiClient.invitations` with a signed-in session. Owners may invite admins or members. Admins can only see and manage invitations for regular members.
+Open **Members → Invitations**. Enter the recipient’s email, choose a role if available and select **Create invitation**. Copy the link and share it privately. **Replace link** invalidates the old link and starts a new expiry period. **Revoke** closes the invitation. Email delivery is planned for phase 2.
+
+An invitation takes precedence over onboarding. Open the link and sign in with the invited account. Review the organization, email, role and expiry before accepting or declining. Acceptance opens the organization and selects it for the session. If switching fails after joining, open the organization directly.
+
+Use `apiClient.invitations` with a signed-in session. Owners may invite admins or members. Admins can only see and manage invitations for regular members.
 
 | Client method                             | Outcome                                                                                                                                     |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,11 +34,13 @@ Each organization includes the caller's role and permissions for rendering contr
 
 Recipients can sign in for the first time after issuance. Preview, acceptance and decline require a verified email matching the invitation. A wrong account, expired link or closed invitation returns the same 404 response.
 
-**Planned** — The web acceptance screen and email delivery are separate steps. Until then, API clients can read the invitation ID from the link fragment with `new URL(link).hash.slice(1)` and pass it to the methods above. Keep links and IDs private. The client sends IDs in request bodies to keep them out of request URLs.
+API clients can read the invitation ID from the link fragment with `new URL(link).hash.slice(1)` and pass it to the methods above. Keep links and IDs private. The client sends IDs in request bodies to keep them out of request URLs.
 
 ## Member management
 
-**Implemented in the API and typed client.** Apply the membership suspension migration before deploying the updated API. Existing memberships remain active.
+Open **Members** from the organization overview or settings, for example `/acme/settings/members`. Choose **Manage** next to a member to see permitted actions. Review the person and effect before confirming. Use your own row to leave. A sole active owner must promote another active member first.
+
+Apply the membership suspension migration before deploying the updated API. Existing memberships remain active.
 
 - `GET /api/organizations/:organizationId/members` returns a page of members, their roles and suspension state. Use `apiClient.members.list(organizationId, { cursor, limit })`. The default page size is 50 and the maximum is 100. Pass `nextCursor` to continue until it is null.
 - `POST /api/organizations/:organizationId/members/actions` applies one change through `apiClient.members.change(organizationId, change)`. Use each row's `allowedActions` for controls. The server checks permissions again when applying changes.
@@ -65,7 +71,7 @@ Suspending or removing someone clears that organization as their active selectio
 - Owners and admins can open **Organization settings** at `/acme/settings`. Changing the name leaves the URL intact. Changing the slug breaks old links, so share the new URL after saving. Both changes preserve the organization ID.
 - The web app uses `organization:update` to show editing controls. If access changes while editing, the API checks the current membership and the app refreshes access after a denial.
 
-**Planned** — Add membership screens. Invitation links will take precedence over onboarding and show the organization, intended account and role before acceptance. Use readable paths such as `/acme/settings/members` and `/acme/projects/mobile-app`. Project slugs are scoped to their organization. Use immutable IDs for relationships.
+**Planned** — Use readable project paths such as `/acme/projects/mobile-app`. Project slugs are scoped to their organization. Use immutable IDs for relationships.
 
 ## Membership lifecycle
 

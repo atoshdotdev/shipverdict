@@ -37,6 +37,7 @@ test('only accepts a single valid organization slug as a sign-in destination', (
 test('preserves only organization and settings destinations through sign-in', () => {
   expect(organizationDestination('acme')).toBe('acme');
   expect(organizationDestination('acme/settings')).toBe('acme/settings');
+  expect(organizationDestination('acme/settings/members')).toBe('acme/settings/members');
   for (const value of [
     'login/settings',
     'acme/other',
