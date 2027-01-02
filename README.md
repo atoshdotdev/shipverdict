@@ -70,7 +70,7 @@ Run `vp check` to lint and type-check tests, `vp test` to run them, or `vp run r
 
 The root TypeScript configuration checks API and shared package tests using NodeNext resolution. The web app checks frontend tests using bundler resolution, including during the web build. Frontend tests can use extensionless imports and the `@/` alias even when you run `vp test` from the repository root. Vite leaves test files out of the production bundle unless application code imports them.
 
-To include the organization, invitation and membership integration tests, set `SHIPVERDICT_TEST_DATABASE_URL` to a disposable PostgreSQL database with migrations applied and run `vp test apps/api/tests/organizations.test.ts apps/api/tests/invitations.test.ts apps/api/tests/members.test.ts`. The tests create users, sessions, organizations and audit records that remain in that database. Without this variable the PostgreSQL tests are skipped.
+To include the organization, invitation, membership and audit integration tests, set `SHIPVERDICT_TEST_DATABASE_URL` to a disposable PostgreSQL database with migrations applied and run `vp test apps/api/tests/organizations.test.ts apps/api/tests/invitations.test.ts apps/api/tests/members.test.ts apps/api/tests/audit.test.ts`. The tests create users, sessions, organizations and audit records that remain in that database. Without this variable the PostgreSQL tests are skipped.
 
 ## Run the full stack with Docker
 

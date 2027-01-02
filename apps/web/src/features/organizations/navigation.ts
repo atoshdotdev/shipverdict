@@ -4,14 +4,27 @@ export function organizationSlug(value: unknown) {
   return getOrganization.params.safeParse({ slug: value }).data?.slug;
 }
 
-export function organizationDestination(value: unknown) {
+const destinations = [
+  '/$slug',
+  '/$slug/settings',
+  '/$slug/settings/members',
+  '/$slug/settings/audit',
+] as const;
+
+export function organizationRoute(value: unknown) {
   if (typeof value !== 'string') return undefined;
 
-  const [slug, ...rest] = value.split('/');
+  const slug = organizationSlug(value.split('/')[0]);
 
-  if (rest.length && !['settings', 'settings/members'].includes(rest.join('/'))) return undefined;
+  if (!slug) return undefined;
 
-  return organizationSlug(slug) ? value : undefined;
+  const to = destinations.find((path) => path.replace('$slug', slug) === '/' + value);
+
+  return to && { to, params: { slug } };
+}
+
+export function organizationDestination(value: unknown) {
+  return typeof value === 'string' && organizationRoute(value) ? value : undefined;
 }
 
 export function homeOrganization(

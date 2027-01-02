@@ -1,4 +1,4 @@
-import { organizationDestination } from '@/features/organizations/navigation';
+import { organizationDestination, organizationRoute } from '@/features/organizations/navigation';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { AuthPending, AuthRouteError } from '@/features/auth/components/auth-status';
@@ -17,15 +17,8 @@ export const Route = createFileRoute('/login')({
   beforeLoad: async ({ context: { queryClient }, search }) => {
     const session = await queryClient.query(sessionQueryOptions);
 
-    if (session && search.organization) {
-      const [slug, settings, members] = search.organization.split('/');
-
-      throw redirect({
-        to: members ? '/$slug/settings/members' : settings ? '/$slug/settings' : '/$slug',
-        params: { slug },
-        replace: true,
-      });
-    }
+    const destination = organizationRoute(search.organization);
+    if (session && destination) throw redirect({ ...destination, replace: true });
 
     if (session) throw redirect({ to: '/', replace: true });
   },

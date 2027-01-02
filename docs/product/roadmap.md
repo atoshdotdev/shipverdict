@@ -25,7 +25,7 @@ See [current capabilities](../README.md). The sequence below describes planned w
 - [x] Web onboarding and organization routes
 - [x] Organization switcher and settings
 - [x] Member management and invitation screens, including link acceptance
-- [ ] Read-only audit history API and screen
+- [x] Read-only audit history API and screen
 - [ ] End-to-end checks and documentation review
 
 Use Google sign-in and copyable invitations until email delivery is available. Keep operations requiring unavailable safeguards disabled.

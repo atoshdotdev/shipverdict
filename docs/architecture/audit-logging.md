@@ -1,6 +1,16 @@
 # Audit logging
 
-**Implemented** — PostgreSQL stores organization audit events. The server provides an insert-only writer. Organization creation, settings changes, invitations and membership changes emit events. Role changes capture previous and new roles. Suspension, reactivation, removal and voluntary departure each have a distinct action. Resending records revocation of the original invitation and issuance of its replacement. Saving unchanged settings produces no event. The paginated, read-only history for owners and admins is still planned.
+**Implemented** — PostgreSQL stores organization audit events. The server provides an insert-only writer. Organization creation, settings changes, invitations and membership changes emit events. Role changes capture previous and new roles. Suspension, reactivation, removal and voluntary departure each have a distinct action. Resending records revocation of the original invitation and issuance of its replacement. Saving unchanged settings produces no event.
+
+## Read the history
+
+Owners and admins can open **Audit history** from the organization overview or settings, for example `/acme/settings/audit`. Expand **Event details** to check stable IDs. Names reflect current profiles. Role changes show the previous and new roles recorded at the time. The browser displays local time.
+
+Use `GET /api/organizations/:organizationId/audit-events` or `apiClient.audit.list(organizationId, { cursor, limit })`. The response contains `events` and `nextCursor`. Start without a cursor, then pass each returned cursor until it is null. The default page size is 50 and the maximum is 100.
+
+- Events are ordered by UTC timestamp and then event ID, both descending. IDs break ties deterministically. They do not indicate execution order within a transaction.
+- Each page checks current access. Invalid or out-of-scope cursors return 400. Missing sessions return 401, active members without permission receive 403, and missing or suspended memberships receive 404.
+- Event fields depend on the action. Match invitation events by `invitationRef`. Invitation links and email addresses are excluded.
 
 ## Recording an event
 

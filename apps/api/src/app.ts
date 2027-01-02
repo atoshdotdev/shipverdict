@@ -11,6 +11,7 @@ import Fastify, { type FastifyServerOptions } from 'fastify';
 import { configData, configSchema } from './config/index.ts';
 import { loggingOptions } from './config/logging.ts';
 import { databasePlugin } from './database/index.ts';
+import { auditRoutes } from './modules/audit/routes.ts';
 import { authPlugin } from './modules/auth/auth.ts';
 import { authRoutes } from './modules/auth/routes.ts';
 import { requireSession } from './modules/auth/session.ts';
@@ -70,6 +71,7 @@ export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = logging
         authenticated.register(organizationRoutes);
         authenticated.register(invitationRoutes);
         authenticated.register(memberRoutes);
+        authenticated.register(auditRoutes);
       });
     },
     { prefix: '/api' },

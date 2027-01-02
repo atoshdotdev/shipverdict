@@ -1,6 +1,6 @@
 # ShipVerdict documentation
 
-**Available today** — Sign in with Google when enabled, create or switch [organizations](architecture/organizations.md) and edit settings with the right permissions. Manage members and share invitation links in the web app or through the API. Email delivery and the release workflow are planned.
+**Available today** — Sign in with Google when enabled, create or switch [organizations](architecture/organizations.md) and edit settings with the right permissions. Manage members and share invitation links in the web app or through the API. Owners and admins can review [audit history](architecture/audit-logging.md). Email delivery and the release workflow are planned.
 
 | I want to…                                       | Start here                                              |
 | ------------------------------------------------ | ------------------------------------------------------- |

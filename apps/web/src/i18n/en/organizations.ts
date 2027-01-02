@@ -36,6 +36,7 @@ export default {
     linkWarning: 'Changing the URL will break existing links. Share the new URL with your team.',
     failed: 'Couldn’t save changes. Check your access and try again.',
   },
+  audit: 'Audit history',
   members: 'Members',
   choose: 'Choose an organization',
   unavailable: {

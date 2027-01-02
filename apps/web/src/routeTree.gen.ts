@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSlugRouteImport } from './routes/_authenticated/$slug'
 import { Route as AuthenticatedSlugSettingsRouteImport } from './routes/_authenticated/$slug_.settings'
+import { Route as AuthenticatedSlugSettingsAuditRouteImport } from './routes/_authenticated/$slug_.settings_.audit'
 import { Route as AuthenticatedSlugSettingsMembersRouteImport } from './routes/_authenticated/$slug_.settings_.members'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -47,6 +48,12 @@ const AuthenticatedSlugSettingsRoute =
     path: '/$slug/settings',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSlugSettingsAuditRoute =
+  AuthenticatedSlugSettingsAuditRouteImport.update({
+    id: '/$slug_/settings_/audit',
+    path: '/$slug/settings/audit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSlugSettingsMembersRoute =
   AuthenticatedSlugSettingsMembersRouteImport.update({
     id: '/$slug_/settings_/members',
@@ -60,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/$slug': typeof AuthenticatedSlugRoute
   '/$slug/settings': typeof AuthenticatedSlugSettingsRoute
+  '/$slug/settings/audit': typeof AuthenticatedSlugSettingsAuditRoute
   '/$slug/settings/members': typeof AuthenticatedSlugSettingsMembersRoute
 }
 export interface FileRoutesByTo {
@@ -68,6 +76,7 @@ export interface FileRoutesByTo {
   '/$slug': typeof AuthenticatedSlugRoute
   '/': typeof AuthenticatedIndexRoute
   '/$slug/settings': typeof AuthenticatedSlugSettingsRoute
+  '/$slug/settings/audit': typeof AuthenticatedSlugSettingsAuditRoute
   '/$slug/settings/members': typeof AuthenticatedSlugSettingsMembersRoute
 }
 export interface FileRoutesById {
@@ -78,6 +87,7 @@ export interface FileRoutesById {
   '/_authenticated/$slug': typeof AuthenticatedSlugRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/$slug_/settings': typeof AuthenticatedSlugSettingsRoute
+  '/_authenticated/$slug_/settings_/audit': typeof AuthenticatedSlugSettingsAuditRoute
   '/_authenticated/$slug_/settings_/members': typeof AuthenticatedSlugSettingsMembersRoute
 }
 export interface FileRouteTypes {
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/$slug'
     | '/$slug/settings'
+    | '/$slug/settings/audit'
     | '/$slug/settings/members'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/'
     | '/$slug/settings'
+    | '/$slug/settings/audit'
     | '/$slug/settings/members'
   id:
     | '__root__'
@@ -105,6 +117,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$slug'
     | '/_authenticated/'
     | '/_authenticated/$slug_/settings'
+    | '/_authenticated/$slug_/settings_/audit'
     | '/_authenticated/$slug_/settings_/members'
   fileRoutesById: FileRoutesById
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSlugSettingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/$slug_/settings_/audit': {
+      id: '/_authenticated/$slug_/settings_/audit'
+      path: '/$slug/settings/audit'
+      fullPath: '/$slug/settings/audit'
+      preLoaderRoute: typeof AuthenticatedSlugSettingsAuditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/$slug_/settings_/members': {
       id: '/_authenticated/$slug_/settings_/members'
       path: '/$slug/settings/members'
@@ -172,6 +192,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSlugRoute: typeof AuthenticatedSlugRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedSlugSettingsRoute: typeof AuthenticatedSlugSettingsRoute
+  AuthenticatedSlugSettingsAuditRoute: typeof AuthenticatedSlugSettingsAuditRoute
   AuthenticatedSlugSettingsMembersRoute: typeof AuthenticatedSlugSettingsMembersRoute
 }
 
@@ -179,6 +200,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSlugRoute: AuthenticatedSlugRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedSlugSettingsRoute: AuthenticatedSlugSettingsRoute,
+  AuthenticatedSlugSettingsAuditRoute: AuthenticatedSlugSettingsAuditRoute,
   AuthenticatedSlugSettingsMembersRoute: AuthenticatedSlugSettingsMembersRoute,
 }
 

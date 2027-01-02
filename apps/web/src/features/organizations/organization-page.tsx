@@ -7,12 +7,13 @@ import { AuthPending } from '@/features/auth/components/auth-status';
 import { AuthPanel } from '@/features/auth/components/auth-panel';
 import { SignedInAccount } from '@/features/auth/components/signed-in-account';
 import { sessionQueryOptions } from '@/features/auth/queries';
+import { AuditPage } from '@/features/audit/audit-page';
 import { MembersPage } from '@/features/members/members-page';
 import { OrganizationForm } from './organization-form';
 import { OrganizationSwitcher } from './organization-switcher';
 import { useOrganization } from './queries';
 
-type OrganizationView = 'overview' | 'settings' | 'members';
+type OrganizationView = 'overview' | 'settings' | 'members' | 'audit';
 
 export function OrganizationPage({
   slug,
@@ -52,6 +53,12 @@ function OrganizationContent({
         <SignedInAccount user={user} />
       </AuthPanel>
     );
+  }
+
+  const canReadAudit = data.permissions.includes('auditLog:read');
+
+  if (view === 'audit') {
+    return <AuditPage key={data.id} organization={data} user={user} />;
   }
 
   const canReadMembers = data.permissions.includes('member:read');
@@ -106,6 +113,14 @@ function OrganizationContent({
           renderRoot={(props) => <Link {...props} to="/$slug/settings/members" params={{ slug }} />}
         >
           {t(($) => $.members)}
+        </Button>
+      )}
+      {canReadAudit && (
+        <Button
+          variant="default"
+          renderRoot={(props) => <Link {...props} to="/$slug/settings/audit" params={{ slug }} />}
+        >
+          {t(($) => $.audit)}
         </Button>
       )}
       <SignedInAccount user={user} />
