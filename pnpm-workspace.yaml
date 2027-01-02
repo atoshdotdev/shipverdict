@@ -1,4 +1,5 @@
 packages:
+  - e2e
   - apps/*
   - packages/*
   - tools/*
@@ -20,6 +21,12 @@ permissions:
     skills: [react-router, router-query]
   '@tanstack/router-plugin':
     skills: true
+  cpu-features:
+    build: false
+  protobufjs:
+    build: false
+  ssh2:
+    build: false
 skills:
   dirs:
     - .agents/skills

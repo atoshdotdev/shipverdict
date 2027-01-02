@@ -20,6 +20,13 @@ ShipVerdict helps teams decide whether a specific change is ready for production
 - Use `@mantine/form` for web forms. Prefer `schemaResolver` with shared contract schemas and translate validation and API errors.
 - Update the [docs index](docs/README.md) when adding pages. Distinguish shipped behavior from plans. Record significant trade-offs in [decision records](docs/decisions/README.md).
 
+## Testing across apps
+
+- Keep unit and integration tests in the owning app or package. Put browser workflows in `e2e/tests/*.spec.ts` and reusable Playwright fixtures in `e2e/fixtures`. Shared API setup must work independently of either runner.
+- Use isolated accounts, accessible locators and retrying assertions. Keep traces and reports private.
+- Name PostgreSQL suites `*.integration.test.ts` and use `inject('databaseUrl')` from `vite-plus/test`. Use the shared [Testcontainers setup](apps/api/tests/helpers/postgres.ts) and unique test data. Never point tests at development or production databases.
+- Run `vp test` with Docker available. For browser workflows, also run `vp run test:e2e` after [Chromium setup](README.md#verify-organizations-end-to-end). If Docker is unavailable, `vp test --project unit` provides partial verification. Report any unverified suites.
+
 ## API module structure
 
 For new and updated API features with business rules and persistence, follow the [organizations module](apps/api/src/modules/organizations). Verify these boundaries before handing off a change.

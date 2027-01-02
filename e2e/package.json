@@ -1,0 +1,10 @@
+{
+  "name": "@shipverdict/e2e",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

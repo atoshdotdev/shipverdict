@@ -20,7 +20,10 @@ import { healthRoutes } from './modules/health/routes.ts';
 import { memberRoutes } from './modules/members/routes.ts';
 import { organizationRoutes } from './modules/organizations/routes.ts';
 
-export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = loggingOptions) {
+export function buildApp(
+  options: Pick<FastifyServerOptions, 'logger'> = loggingOptions,
+  readConfig = configData,
+) {
   const app = Fastify(options);
 
   app.setNotFoundHandler((_request, reply) => {
@@ -40,7 +43,7 @@ export function buildApp(options: Pick<FastifyServerOptions, 'logger'> = logging
     return reply.code(statusCode).send({ statusCode, error: message, message });
   });
 
-  app.register(fastifyEnv, () => ({ schema: configSchema, data: configData() }));
+  app.register(fastifyEnv, () => ({ schema: configSchema, data: readConfig() }));
 
   app.after(async (error) => {
     if (error) throw error;

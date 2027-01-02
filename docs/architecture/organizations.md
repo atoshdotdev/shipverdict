@@ -32,7 +32,7 @@ Use `apiClient.invitations` with a signed-in session. Owners may invite admins o
 | `accept(invitationId)`                    | Joins the organization once and returns its ID, slug and new membership ID. Use `organizations.activate(id)` to switch the current session. |
 | `decline(invitationId)`                   | Closes the invitation without joining.                                                                                                      |
 
-Recipients can sign in for the first time after issuance. Preview, acceptance and decline require a verified email matching the invitation. A wrong account, expired link or closed invitation returns the same 404 response.
+Recipients can sign in for the first time after issuance. Preview, acceptance and decline require a verified email matching the invitation. An unverified account receives 403. A different verified account, expired link or closed invitation receives 404.
 
 API clients can read the invitation ID from the link fragment with `new URL(link).hash.slice(1)` and pass it to the methods above. Keep links and IDs private. The client sends IDs in request bodies to keep them out of request URLs.
 
@@ -67,7 +67,7 @@ Suspending or removing someone clears that organization as their active selectio
 
 ## Switching and settings
 
-- Choose **Switch organization** on the overview or settings page. Select an organization to open it and remember it for this session. The same selection applies when choosing from home. Longer lists support search by name or slug. **Create organization** appears when the instance allows it.
+- Choose **Switch organization** on the overview, settings, members or audit history page. Select an organization to open it and remember it for this session. The same selection applies when choosing from home. Longer lists support search by name or slug. **Create organization** appears when the instance allows it.
 - Owners and admins can open **Organization settings** at `/acme/settings`. Changing the name leaves the URL intact. Changing the slug breaks old links, so share the new URL after saving. Both changes preserve the organization ID.
 - The web app uses `organization:update` to show editing controls. If access changes while editing, the API checks the current membership and the app refreshes access after a denial.
 
@@ -88,11 +88,17 @@ Keep invitations separate from memberships. Preserve at least one active owner t
 
 ## Phase 1 acceptance checks
 
-- Create and rename an organization. Switch between two organizations with different roles and verify that URLs, data and available actions follow the selected organization.
-- Exercise the [role matrix](authorization.md) through the UI and API. Reject unauthorized requests even with a valid resource ID from another organization.
-- Verify invitation acceptance for new and existing users. Reject mismatched accounts, expired links, revoked links and replay.
-- Verify suspension, reactivation, removal, leaving and owner protection against existing sessions. Confirm that unrelated memberships still work.
-- Review membership changes in the [audit log](audit-logging.md). Keep deletion unavailable through every entry point.
+[Run both suites](../../README.md#verify-organizations-end-to-end) with Docker running. Testcontainers provisions separate PostgreSQL databases for Vitest and Playwright. Vitest checks API permissions, invitation states and concurrent ownership changes. Playwright covers settings, invitations, switching, membership changes and audit history in Chromium.
+
+| Check                     | Expected result                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create, rename and switch | Home remembers the selection for this session. The same user sees different controls as owner, admin and member.                                           |
+| Invite and join           | New and existing users can join with the matching verified email. Wrong accounts, expired, replaced, declined, revoked and already used links cannot join. |
+| Change access             | Suspension and removal block subsequent requests from existing sessions. Reactivation restores the role. Other organizations remain accessible.            |
+| Protect ownership         | Concurrent departures leave an active owner. Organization deletion stays unavailable through both ShipVerdict and Better Auth.                             |
+| Review history            | Owners and admins can inspect changes. Members and users from other organizations cannot read those events.                                                |
+
+**Provider check for a configured deployment** — The automated browser scenarios start after sign-in. To check the Google redirect, open a fresh invitation in a signed-out browser, sign in with the invited Google account and verify that the invitation appears before onboarding. Joining should require an explicit **Accept**.
 
 ## Later lifecycle operations
 

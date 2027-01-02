@@ -1,11 +1,28 @@
-import { defaultServerConditions, defineConfig } from 'vite-plus';
+import { configDefaults, defaultServerConditions, defineConfig } from 'vite-plus';
 import pluginQuery from '@tanstack/eslint-plugin-query';
 
 const compose = 'docker compose --env-file apps/api/.env -f compose.dev.yaml';
 
+const integrationTests = '**/*.integration.test.ts';
+const exclude = [...configDefaults.exclude, 'e2e/**'];
+
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   ssr: { resolve: { conditions: [...defaultServerConditions, 'shipverdict-source'] } },
+  test: {
+    projects: [
+      { extends: true, test: { name: 'unit', exclude: [...exclude, integrationTests] } },
+      {
+        extends: true,
+        test: {
+          name: 'integration',
+          include: [integrationTests],
+          exclude,
+          globalSetup: ['./apps/api/tests/helpers/integration-setup.ts'],
+        },
+      },
+    ],
+  },
   staged: {
     '*': 'vp check --fix',
   },
@@ -79,6 +96,12 @@ export default defineConfig({
   run: {
     cache: true,
     tasks: {
+      'test:e2e': {
+        dependsOn: ['@shipverdict/web#build'],
+        cwd: 'e2e',
+        command: 'vp exec playwright test',
+        cache: false,
+      },
       dev: {
         dependsOn: ['db'],
         command:

@@ -34,7 +34,8 @@ Run **`vpr`** without arguments to search the task menu. Use the arrow keys and 
 | `vpr db:stop`  | Stop the development database without removing its volume |
 | `vpr generate` | Generate a Drizzle migration from schema changes          |
 | `vpr migrate`  | Apply pending migrations to `DATABASE_URL`                |
-| `vpr ready`    | Check, test, and build the workspace                      |
+| `vpr ready`    | Check, run Vitest and build the workspace                 |
+| `vpr test:e2e` | Build the web app and run Playwright against PostgreSQL   |
 
 For separate logs, run `vpr db` once, then `vpr api` and `vpr web` in separate terminals. If you manage PostgreSQL yourself, skip `vpr db` and use the individual app commands.
 
@@ -66,11 +67,38 @@ Google sign-in is disabled by default. To enable it, create a [Google OAuth web 
 
 Keep domain tests next to the implementation as `*.test.ts` or `*.test.tsx`. Keep tests that span domains in the app or package's `tests/` directory and shared setup in `tests/helpers/`. For example, auth and health route tests live in their respective modules, while `apps/api/tests/openapi.test.ts` checks both domains.
 
-Run `vp check` to lint and type-check tests, `vp test` to run them, or `vp run ready` to also build the workspace.
+Run tests from the repository root. Start Docker for database and browser tests. The first run may take longer while Docker pulls the images.
+
+| Command                         | Coverage                                                 | Requires Docker |
+| ------------------------------- | -------------------------------------------------------- | --------------- |
+| `vp test --project unit`        | Tests that run without PostgreSQL                        | No              |
+| `vp test --project integration` | API suites that use PostgreSQL                           | Yes             |
+| `vp test`                       | Both Vitest projects                                     | Yes             |
+| `vpr ready`                     | Formatting, lint, types, both Vitest projects and builds | Yes             |
+| `vpr test:e2e`                  | Browser workflows in Chromium                            | Yes             |
+
+[Testcontainers](apps/api/tests/helpers/postgres.ts) starts fresh PostgreSQL on a random port, applies the [Drizzle migrations](apps/api/drizzle) and removes the container after the run. Vitest shares one database across its integration suites. Each Playwright worker gets its own. Tests need no database URL, local migrations or running development stack.
+
+Name database suites `*.integration.test.ts` and get the connection URL with `inject('databaseUrl')` from `vite-plus/test`. Use unique records so tests can run in parallel. If Docker or migrations fail, the suite fails during setup.
+
+Browser workflows live in the private [Playwright Test workspace](e2e). Keep scenarios in `e2e/tests/*.spec.ts` and reusable browser setup in [fixtures](e2e/fixtures). Each call to `account()` creates a verified test user with an independent session and browser context. Use role and label locators with Playwright’s retrying assertions.
 
 The root TypeScript configuration checks API and shared package tests using NodeNext resolution. The web app checks frontend tests using bundler resolution, including during the web build. Frontend tests can use extensionless imports and the `@/` alias even when you run `vp test` from the repository root. Vite leaves test files out of the production bundle unless application code imports them.
 
-To include the organization, invitation, membership and audit integration tests, set `SHIPVERDICT_TEST_DATABASE_URL` to a disposable PostgreSQL database with migrations applied and run `vp test apps/api/tests/organizations.test.ts apps/api/tests/invitations.test.ts apps/api/tests/members.test.ts apps/api/tests/audit.test.ts`. The tests create users, sessions, organizations and audit records that remain in that database. Without this variable the PostgreSQL tests are skipped.
+### Verify organizations end to end
+
+With Docker running, install Chromium once per Playwright version and run the [organization scenarios](e2e/tests/organizations.spec.ts) from the repository root.
+
+```bash
+(cd e2e && vp exec playwright install --only-shell chromium)
+vp run test:e2e
+```
+
+On Linux, use `(cd e2e && vp exec playwright install --with-deps --only-shell chromium)` if system libraries are missing. The task builds the web app and serves it alongside Fastify on a temporary loopback origin. Keep the default same-origin `/api` URL. No development server or Google credentials are needed.
+
+The scenarios start after sign-in. See the [acceptance checks](docs/architecture/organizations.md#phase-1-acceptance-checks) for coverage and the separate Google sign-in check. Neither `vp test` nor `vp run ready` runs Playwright.
+
+From `e2e/`, run `vp exec playwright show-report` to inspect results and failure traces. Keep reports and traces private because they can contain test session cookies and invitation links.
 
 ## Run the full stack with Docker
 
